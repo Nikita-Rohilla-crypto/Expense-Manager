@@ -26,21 +26,16 @@ export default function navbar() {
             </Link>
 
             <Link
-              href="/pages/expenses"
+              href="/pages/expenses/all-expense"
               className="text-white hover:text-yellow-300 font-medium"
             >
               Expenses
             </Link>
 
-            {/* <Link
-              href="/pages/expenses/add-expense"
-              className="text-white hover:text-yellow-300 font-medium"
-            >
-              Add Expense
-            </Link> */}
+            
 
             <Link
-              href="/reports"
+              href="/pages/reports"
               className="text-white hover:text-yellow-300 font-medium"
             >
               Reports
@@ -95,7 +90,7 @@ export default function navbar() {
             </Link>
 
             <Link
-              href="/expenses"
+              href="/pages/expenses/all-expense"
               className="block px-4 py-2 text-white hover:bg-blue-800"
             >
               Expenses

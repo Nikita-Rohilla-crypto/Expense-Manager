@@ -16,7 +16,7 @@ export default function AddExpense() {
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
+    >
   ) => {
     setForm({
       ...form,
@@ -24,37 +24,52 @@ export default function AddExpense() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     try {
       // API Call
-      const res = await fetch("/api/expenses/add-expense", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(form),
-      });
+      const res = await fetch(
+        "/api/expenses/add-expense",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(form),
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        console.error("something wrong in api or path is wrong");
+        console.error(
+          "API Error:",
+          data
+        );
+
         await Swal.fire({
           icon: "error",
           title: "Error",
-          text: data.message,
+          text:
+            data.message ||
+            "Expense add nahi ho paaya.",
         });
-      } else {
-        await Swal.fire({
-          icon: "success",
-          title: "Expense Added!",
-          text: "Your expense has been saved successfully.",
-          confirmButtonColor: "#0c3e0f",
-        });
+
+        return;
       }
 
+      await Swal.fire({
+        icon: "success",
+        title: "Expense Added!",
+        text:
+          "Your expense has been saved successfully.",
+        confirmButtonColor: "#0c3e0f",
+      });
+
+      // Form Reset
       setForm({
         title: "",
         amount: "",
@@ -64,23 +79,33 @@ export default function AddExpense() {
         description: "",
       });
     } catch (error) {
+      console.error(
+        "Add Expense Error:",
+        error
+      );
+
       await Swal.fire({
         icon: "error",
         title: "Error",
         text: "Something went wrong!",
       });
-      console.error(error);
     }
   };
 
   return (
     <div className="min-h-screen bg-[#E8A07C] flex items-center justify-center p-6">
       <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-center text-gray-700  mb-2">
+
+        {/* Heading */}
+        <h1 className="text-3xl font-bold text-center text-gray-700 mb-2">
           Add Expense
         </h1>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5"
+        >
+
           {/* Expense Title */}
           <div>
             <label className="block font-semibold text-gray-700 mb-2">
@@ -94,7 +119,7 @@ export default function AddExpense() {
               value={form.title}
               onChange={handleChange}
               required
-              className="w-full border rounded-lg px-4 py-3 text-black focus:ring-2 focus:ring-black-900 outline-none"
+              className="w-full border rounded-lg px-4 py-3 text-black focus:ring-2 focus:ring-gray-500 outline-none"
             />
           </div>
 
@@ -128,15 +153,41 @@ export default function AddExpense() {
               required
               className="w-full border rounded-lg px-4 py-3 text-black focus:ring-2 focus:ring-gray-500 outline-none"
             >
-              <option value="">Select Category</option>
-              <option>Food</option>
-              <option>Travel</option>
-              <option>Books</option>
-              <option>Hostel</option>
-              <option>Shopping</option>
-              <option>Fees</option>
-              <option>Recharge</option>
-              <option>Others</option>
+              <option value="">
+                Select Category
+              </option>
+
+              <option value="Food">
+                Food
+              </option>
+
+              <option value="Travel">
+                Travel
+              </option>
+
+              <option value="Books">
+                Books
+              </option>
+
+              <option value="Hostel">
+                Hostel
+              </option>
+
+              <option value="Shopping">
+                Shopping
+              </option>
+
+              <option value="Fees">
+                Fees
+              </option>
+
+              <option value="Recharge">
+                Recharge
+              </option>
+
+              <option value="Others">
+                Others
+              </option>
             </select>
           </div>
 
@@ -169,12 +220,29 @@ export default function AddExpense() {
               required
               className="w-full border rounded-lg px-4 py-3 text-black focus:ring-2 focus:ring-gray-500 outline-none"
             >
-              <option value="">Select Payment Method</option>
-              <option>Cash</option>
-              <option>UPI</option>
-              <option>Credit Card</option>
-              <option>Debit Card</option>
-              <option>Net Banking</option>
+              <option value="">
+                Select Payment Method
+              </option>
+
+              <option value="Cash">
+                Cash
+              </option>
+
+              <option value="UPI">
+                UPI
+              </option>
+
+              <option value="Credit Card">
+                Credit Card
+              </option>
+
+              <option value="Debit Card">
+                Debit Card
+              </option>
+
+              <option value="Net Banking">
+                Net Banking
+              </option>
             </select>
           </div>
 
@@ -201,6 +269,7 @@ export default function AddExpense() {
           >
             Save Expense
           </button>
+
         </form>
       </div>
     </div>

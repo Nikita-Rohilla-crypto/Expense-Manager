@@ -1,9 +1,9 @@
-import NextAuth from "next-auth";
+import NextAuth, { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 
-const handler = NextAuth({
+export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
 
   providers: [
@@ -24,13 +24,26 @@ const handler = NextAuth({
   },
 
   callbacks: {
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        (session.user as any).id = token.sub;
+    async jwt({ token, user }) {
+      // Login ke time User ki database ID JWT token mein save hogi
+      if (user) {
+        token.id = user.id;
       }
+
+      return token;
+    },
+
+    async session({ session, token }) {
+      // User ID session mein available karna
+      if (session.user && token.id) {
+        (session.user as { id?: string} ).id  = token.id as string;
+      }
+
       return session;
     },
   },
-});
+};
+
+const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };

@@ -1,8 +1,5 @@
-
-
 generator client {
   provider = "prisma-client-js"
-
 }
 
 datasource db {
@@ -10,7 +7,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
+// =========================
+// USER
+// =========================
 
 model User {
   id            String    @id @default(auto()) @map("_id") @db.ObjectId
@@ -19,16 +18,40 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String?
+  budget        Float     @default(20000)
 
-  accounts      Account[]
-  sessions      Session[]
-
-  posts         Post[]
+  accounts Account[]
+  sessions Session[]
+  // posts    Post[]
+  expenses Expense[]
 }
 
+// model User {
+//   id            String    @id @default(auto()) @map("_id") @db.ObjectId
+
+//   name          String?
+//   email         String    @unique
+//   emailVerified DateTime?
+//   image         String?
+//   password      String?
+
+//   budget        Float     @default(20000)
+
+//   accounts      Account[]
+//   sessions      Session[]
+//   posts         Post[]
+//   expenses      Expense[]
+// }
+
+// =========================
+// NEXTAUTH ACCOUNT
+// =========================
+
 model Account {
-  id                String  @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String  @db.ObjectId
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId String @db.ObjectId
+
   type              String
   provider          String
   providerAccountId String
@@ -41,22 +64,33 @@ model Account {
   id_token      String?
   session_state String?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
 
   @@unique([provider, providerAccountId])
 }
 
-model Session {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  sessionToken String   @unique
-  userId       String   @db.ObjectId
-  expires      DateTime
+// =========================
+// NEXTAUTH SESSION
+// =========================
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+model Session {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  sessionToken String @unique
+  userId       String @db.ObjectId
+
+  expires DateTime
+
+  user User @relation(fields: [userId], references: [id])
 }
 
+// =========================
+// NEXTAUTH VERIFICATION TOKEN
+// =========================
+
 model VerificationToken {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
   identifier String
   token      String   @unique
   expires    DateTime
@@ -64,26 +98,168 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model Post {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  title      String
-  content    String?
-  published  Boolean  @default(false)
+// =========================
+// POST
+// =========================
 
-  authorId   String   @db.ObjectId
-  author     User     @relation(fields: [authorId], references: [id])
-}
+// model Post {
+//   id        String @id @default(auto()) @map("_id") @db.ObjectId
+//   title     String
+//   content   String?
+//   published Boolean @default(false)
+
+//   authorId  String @db.ObjectId
+
+//   author User @relation(
+//     fields: [authorId],
+//     references: [id]
+//   )
+// }
+
+// =========================
+// EXPENSE
+// =========================
 
 model Expense {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
-  title          String
-  amount         Float
-  category       String
-  date           DateTime
-  paymentMethod  String
-  description    String?
-  createdAt      DateTime @default(now())
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  title         String
+  amount        Float
+  category      String
+  description   String?
+  date          DateTime
+  paymentMethod String
+
+  createdAt DateTime @default(now())
+
+  // Automatically connected to User
+  userId String @db.ObjectId
+
+  user User @relation(fields: [userId], references: [id])
 }
 
+// generator client {
+//   provider = "prisma-client-js"
+// }
 
+// datasource db {
+//   provider = "mongodb"
+//   url      = env("DATABASE_URL")
+// }
 
+// // model User {
+// //   id            String    @id @default(auto()) @map("_id") @db.ObjectId
+// //   name          String?
+// //   email         String    @unique
+// //   emailVerified DateTime?
+// //   image         String?
+// //   password      String?
+
+// //   accounts      Account[]
+// //   sessions      Session[]
+
+// //   posts         Post[]
+// // }
+
+// model User {
+//   id            String    @id @default(auto()) @map("_id") @db.ObjectId
+//   name          String?
+//   email         String    @unique
+//   emailVerified DateTime?
+//   image         String?
+//   password      String?
+//   budget        Float     @default(20000)
+
+//   accounts Account[]
+//   sessions Session[]
+//   posts    Post[]
+//   expenses Expense[]
+// }
+
+// model Account {
+//   id                String @id @default(auto()) @map("_id") @db.ObjectId
+//   userId            String @db.ObjectId
+//   type              String
+//   provider          String
+//   providerAccountId String
+
+//   refresh_token String?
+//   access_token  String?
+//   expires_at    Int?
+//   token_type    String?
+//   scope         String?
+//   id_token      String?
+//   session_state String?
+
+//   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+//   @@unique([provider, providerAccountId])
+// }
+
+// model Session {
+//   id           String   @id @default(auto()) @map("_id") @db.ObjectId
+//   sessionToken String   @unique
+//   userId       String   @db.ObjectId
+//   expires      DateTime
+
+//   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+// }
+
+// model VerificationToken {
+//   id         String   @id @default(auto()) @map("_id") @db.ObjectId
+//   identifier String
+//   token      String   @unique
+//   expires    DateTime
+
+//   @@unique([identifier, token])
+// }
+
+// model Post {
+//   id        String  @id @default(auto()) @map("_id") @db.ObjectId
+//   title     String
+//   content   String?
+//   published Boolean @default(false)
+
+//   authorId String @db.ObjectId
+//   author   User   @relation(fields: [authorId], references: [id])
+// }
+
+// // model Expense {
+// //   id             String   @id @default(auto()) @map("_id") @db.ObjectId
+// //   title          String
+// //   amount         Float
+// //   category       String
+// //   date           DateTime
+// //   paymentMethod  String
+// //   description    String?
+// //   createdAt      DateTime @default(now())
+
+// // }
+
+// // model Expense {
+// //   id            String   @id @default(auto()) @map("_id") @db.ObjectId
+// //   title         String
+// //   amount        Float
+// //   category      String
+// //   date          DateTime
+// //   paymentMethod String
+// //   description   String?
+// //   createdAt     DateTime @default(now())
+
+// //   userId        String   @db.ObjectId
+
+// //   user User @relation( fields: [userId], references: [id], onDelete: Cascade )
+
+// // } 
+
+// model Expense {
+//   id            String   @id @default(auto()) @map("_id") @db.ObjectId
+//   title         String
+//   amount        Float
+//   category      String
+//   description   String?
+//   date          DateTime
+//   paymentMethod String
+//   createdAt     DateTime @default(now())
+
+// }
