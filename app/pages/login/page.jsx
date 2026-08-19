@@ -4,6 +4,18 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  Wallet,
+  BarChart3,
+  ShieldCheck,
+  TrendingUp,
+  AlertCircle,
+} from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,7 +27,9 @@ export default function LoginPage() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
+  // Handle input changes
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -23,134 +37,584 @@ export default function LoginPage() {
     });
   };
 
+  // Handle login
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
-    const result = await signIn("credentials", {
-      redirect: false,
-      email: form.email,
-      password: form.password,
-    });
+    try {
+      const result = await signIn("credentials", {
+        redirect: false,
+        email: form.email,
+        password: form.password,
+      });
 
-    setLoading(false);
+      if (result?.error) {
+        setError("Invalid email or password.");
+        return;
+      }
 
-    if (result?.error) {
-      setError("Invalid email or password.");
-      return;
+      router.push("/pages/dashboard");
+    } catch (error) {
+      console.error("Login Error:", error);
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    router.push("/pages/dashboard");
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#E8A07C] p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
-        <h1 className="text-3xl font-bold text-center text-[#827148] mb-2">
-          Welcome Back
-        </h1>
+    <main className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 md:p-8">
+      
+      <div className="w-full max-w-6xl min-h-[680px] bg-white rounded-[28px] overflow-hidden flex flex-col lg:flex-row shadow-[0_25px_80px_rgba(15,23,42,0.12)]">
 
-        <p className="text-center text-gray-500 mb-8">Login to your account</p>
+        {/* =====================================================
+            LEFT BRANDING SECTION
+        ====================================================== */}
 
-        {error && (
-          <p className="text-center text-red-600 font-medium mb-4">
-            {error}
+        <section className="hidden lg:flex lg:w-[46%] bg-[#0F172A] text-white relative overflow-hidden p-12 xl:p-14 flex-col justify-between">
+
+          {/* Decorative Background */}
+
+          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#10B981]/10" />
+
+          <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full border border-white/5" />
+
+          <div className="absolute top-1/2 right-10 w-20 h-20 rounded-full border border-[#10B981]/20" />
+
+
+          {/* Logo */}
+
+          <div className="relative z-10 flex items-center gap-3">
+
+            <div className="w-12 h-12 rounded-2xl bg-[#10B981] flex items-center justify-center shadow-lg shadow-[#10B981]/20">
+
+              <Wallet
+                size={24}
+                className="text-white"
+              />
+
+            </div>
+
+            <div>
+
+              <h2 className="text-xl font-bold tracking-tight">
+                Expense
+                <span className="text-[#10B981]">
+                  Flow
+                </span>
+              </h2>
+
+              <p className="text-xs text-slate-400 mt-0.5">
+                Smart Expense Management
+              </p>
+
+            </div>
+
+          </div>
+
+
+          {/* Main Content */}
+
+          <div className="relative z-10 max-w-md">
+
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-6">
+
+              <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+
+              <span className="text-[11px] font-semibold tracking-wider text-slate-300">
+                WELCOME BACK
+              </span>
+
+            </div>
+
+
+            <h1 className="text-4xl xl:text-5xl font-bold leading-[1.1] tracking-tight">
+
+              Manage your money.
+              <br />
+
+              <span className="text-[#10B981]">
+                Smarter every day.
+              </span>
+
+            </h1>
+
+
+            <p className="mt-6 text-slate-400 text-sm leading-7 max-w-sm">
+              Your expenses, budget and financial insights are all
+              in one place. Sign in and continue your journey toward
+              better financial management.
+            </p>
+
+
+            {/* Features */}
+
+            <div className="mt-10 space-y-4">
+
+              {/* Feature 1 */}
+
+              <div className="flex items-center gap-4">
+
+                <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+
+                  <Wallet
+                    size={19}
+                    className="text-[#10B981]"
+                  />
+
+                </div>
+
+                <div>
+
+                  <p className="font-semibold text-sm">
+                    Track Your Expenses
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    Keep your daily spending organized.
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              {/* Feature 2 */}
+
+              <div className="flex items-center gap-4">
+
+                <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+
+                  <BarChart3
+                    size={19}
+                    className="text-[#10B981]"
+                  />
+
+                </div>
+
+                <div>
+
+                  <p className="font-semibold text-sm">
+                    Analyze Your Spending
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    Get clear insights from your reports.
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              {/* Feature 3 */}
+
+              <div className="flex items-center gap-4">
+
+                <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+
+                  <TrendingUp
+                    size={19}
+                    className="text-[#10B981]"
+                  />
+
+                </div>
+
+                <div>
+
+                  <p className="font-semibold text-sm">
+                    Stay Within Budget
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    Make smarter financial decisions.
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              {/* Feature 4 */}
+
+              <div className="flex items-center gap-4">
+
+                <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+
+                  <ShieldCheck
+                    size={19}
+                    className="text-[#10B981]"
+                  />
+
+                </div>
+
+                <div>
+
+                  <p className="font-semibold text-sm">
+                    Secure & Private
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    Your account information stays protected.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          {/* Footer */}
+
+          <p className="relative z-10 text-xs text-slate-600">
+            © 2026 ExpenseFlow. All rights reserved.
           </p>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Email */}
-          <div>
-            <label className="block text-gray-700 font-medium mb-2 ">
-              Email
-            </label>
+        </section>
 
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900"
-            />
-          </div>
-          {/* Password */}
-          <div>
-            <label className="block text-gray-700 font-medium mb-2">
-              Password
-            </label>
 
-            <input
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-900"
-            />
-          </div>
-          {/* Remember Me & Forgot Password */}
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 text-gray-600">
-              <input type="checkbox" className="w-4 h-4 text-blue-600" />
-              Remember me
-            </label>
+        {/* =====================================================
+            RIGHT LOGIN SECTION
+        ====================================================== */}
 
-            <Link
-              href="/forgot-password"
-              className="text-blue-600 hover:underline"
+        <section className="w-full lg:w-[54%] flex items-center justify-center px-6 py-10 sm:px-10 md:px-16">
+
+          <div className="w-full max-w-md">
+
+
+            {/* Mobile Logo */}
+
+            <div className="flex lg:hidden items-center gap-3 mb-10">
+
+              <div className="w-11 h-11 bg-[#0F172A] rounded-xl flex items-center justify-center">
+
+                <Wallet
+                  size={21}
+                  className="text-[#10B981]"
+                />
+
+              </div>
+
+              <div>
+
+                <h2 className="text-lg font-bold text-[#0F172A]">
+
+                  Expense
+                  <span className="text-[#10B981]">
+                    Flow
+                  </span>
+
+                </h2>
+
+                <p className="text-[11px] text-slate-400">
+                  Smart Expense Management
+                </p>
+
+              </div>
+
+            </div>
+
+
+            {/* Heading */}
+
+            <div className="mb-8">
+
+              <p className="text-xs font-bold tracking-[0.18em] text-[#10B981] mb-3">
+                WELCOME BACK
+              </p>
+
+              <h1 className="text-3xl md:text-4xl font-bold text-[#0F172A] tracking-tight">
+                Sign in to your account
+              </h1>
+
+              <p className="text-sm text-slate-500 mt-3 leading-6">
+                Enter your credentials to access your expense
+                dashboard.
+              </p>
+
+            </div>
+
+
+            {/* Error Message */}
+
+            {error && (
+
+              <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-100">
+
+                <AlertCircle
+                  size={18}
+                  className="text-red-500 mt-0.5 shrink-0"
+                />
+
+                <div>
+
+                  <p className="text-sm font-semibold text-red-700">
+                    Login failed
+                  </p>
+
+                  <p className="text-xs text-red-600 mt-1">
+                    {error}
+                  </p>
+
+                </div>
+
+              </div>
+
+            )}
+
+
+            {/* Login Form */}
+
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-5"
             >
-              Forgot Password?
-            </Link>
+
+
+              {/* Email */}
+
+              <div>
+
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-semibold text-[#1E293B] mb-2"
+                >
+                  Email Address
+                </label>
+
+                <div className="relative">
+
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                    autoComplete="email"
+                    className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm text-[#0F172A] outline-none placeholder:text-slate-400 transition-all focus:bg-white focus:border-[#10B981] focus:ring-4 focus:ring-[#10B981]/10"
+                  />
+
+                </div>
+
+              </div>
+
+
+              {/* Password */}
+
+              <div>
+
+                <div className="flex items-center justify-between mb-2">
+
+                  <label
+                    htmlFor="password"
+                    className="text-sm font-semibold text-[#1E293B]"
+                  >
+                    Password
+                  </label>
+
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-semibold text-[#10B981] hover:text-[#059669] transition"
+                  >
+                    Forgot Password?
+                  </Link>
+
+                </div>
+
+                <div className="relative">
+
+                  <Lock
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    id="password"
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    name="password"
+                    placeholder="Enter your password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                    autoComplete="current-password"
+                    className="w-full h-12 pl-11 pr-12 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm text-[#0F172A] outline-none placeholder:text-slate-400 transition-all focus:bg-white focus:border-[#10B981] focus:ring-4 focus:ring-[#10B981]/10"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPassword(!showPassword)
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#10B981] transition-colors"
+                    aria-label={
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                  >
+
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              {/* Remember Me */}
+
+              <div className="flex items-center">
+
+                <label className="flex items-center gap-2 cursor-pointer">
+
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border-slate-300 text-[#10B981] focus:ring-[#10B981]"
+                  />
+
+                  <span className="text-sm text-slate-500">
+                    Remember me
+                  </span>
+
+                </label>
+
+              </div>
+
+
+              {/* Login Button */}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="group w-full h-12 bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-slate-900/15"
+              >
+
+                {loading ? (
+
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+
+                    Signing in...
+                  </>
+
+                ) : (
+
+                  <>
+                    Sign In
+
+                    <ArrowRight
+                      size={17}
+                      className="group-hover:translate-x-1 transition-transform"
+                    />
+
+                  </>
+
+                )}
+
+              </button>
+
+            </form>
+
+
+            {/* Divider */}
+
+            <div className="flex items-center gap-4 my-7">
+
+              <div className="flex-1 h-px bg-slate-200" />
+
+              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                OR CONTINUE WITH
+              </span>
+
+              <div className="flex-1 h-px bg-slate-200" />
+
+            </div>
+
+
+            {/* Google Login */}
+
+            <button
+              type="button"
+              onClick={() =>
+                signIn("google", {
+                  callbackUrl: "/pages/dashboard",
+                })
+              }
+              className="w-full h-12 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 rounded-xl flex items-center justify-center gap-3 text-sm font-semibold text-[#1E293B] transition-all duration-200"
+            >
+
+              <img
+                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt="Google"
+                className="w-5 h-5"
+              />
+
+              Continue with Google
+
+            </button>
+
+
+            {/* Register */}
+
+            <p className="text-center text-sm text-slate-500 mt-7">
+
+              Don't have an account?{" "}
+
+              <Link
+                href="/pages/register"
+                className="font-semibold text-[#10B981] hover:text-[#059669] transition-colors"
+              >
+                Create account
+              </Link>
+
+            </p>
+
+
+            {/* Security */}
+
+            <div className="flex items-center justify-center gap-2 mt-6">
+
+              <ShieldCheck
+                size={14}
+                className="text-[#10B981]"
+              />
+
+              <p className="text-[11px] text-slate-400">
+                Your information is securely protected
+              </p>
+
+            </div>
+
           </div>
-          {/* Login Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#5E3122] hover:bg-[#4a251a] disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition duration-300"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
 
-        <div className="flex items-center my-6">
-          <div className="flex-1 border-t border-gray-300"></div>
-          <span className="px-3 text-gray-500 text-sm">OR</span>
-          <div className="flex-1 border-t border-gray-300"></div>
-        </div>
+        </section>
 
-        <button
-          type="button"
-          onClick={() =>
-            signIn("google", {
-              callbackUrl: "/pages/dashboard",
-            })
-          }
-          className="w-full border border-gray-300 rounded-lg py-3 flex items-center justify-center gap-3 hover:bg-gray-100 transition"
-        >
-          <img
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-            alt="Google"
-            className="w-5 h-5"
-          />
-          <span className="font-medium text-gray-700">
-            Continue with Google
-          </span>
-        </button>
-
-        <p className="text-center text-gray-600 mt-6">
-          Don't have an account?{" "}
-          <Link
-            href="/pages/register"
-            className="text-blue-600 font-semibold hover:underline"
-          >
-            Register
-          </Link>
-        </p>
       </div>
-    </div>
+
+    </main>
   );
 }
+
+

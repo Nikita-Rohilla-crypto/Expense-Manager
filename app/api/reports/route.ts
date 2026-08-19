@@ -1,15 +1,32 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 const prisma = new PrismaClient();
 
-export async function GET() {
+type ReportPeriod = "weekly" | "monthly" | "yearly";
+
+export async function GET(request: NextRequest) {
   try {
-    // ==========================================
-    // GET LOGGED-IN USER SESSION
-    // ==========================================
+    // =====================================================
+    // GET REPORT TYPE FROM URL
+    // =====================================================
+
+    const { searchParams } = new URL(request.url);
+
+    const type = searchParams.get("type");
+
+    const reportType: ReportPeriod =
+      type === "weekly" ||
+      type === "monthly" ||
+      type === "yearly"
+        ? type
+        : "monthly";
+
+    // =====================================================
+    // GET LOGGED-IN USER
+    // =====================================================
 
     const session = await getServerSession(authOptions);
 
@@ -23,13 +40,16 @@ export async function GET() {
       );
     }
 
-    // ==========================================
+    // =====================================================
     // FIND USER
-    // ==========================================
+    // =====================================================
 
     const user = await prisma.user.findUnique({
       where: {
         email: session.user.email,
+      },
+      select: {
+        id: true,
       },
     });
 
@@ -45,218 +65,330 @@ export async function GET() {
 
     const userId = user.id;
 
-    // ==========================================
+    // =====================================================
     // CURRENT DATE
-    // ==========================================
+    // =====================================================
 
     const now = new Date();
 
-    // Start of today
+    // =====================================================
+    // TODAY
+    // =====================================================
+
     const startOfToday = new Date(
       now.getFullYear(),
       now.getMonth(),
       now.getDate()
     );
 
-    // Start of tomorrow
     const startOfTomorrow = new Date(
       now.getFullYear(),
       now.getMonth(),
       now.getDate() + 1
     );
 
-    // Start of current month
+    // =====================================================
+    // CURRENT WEEK
+    // Monday = first day
+    // Sunday = last day
+    // =====================================================
+
+    const startOfWeek = new Date(now);
+
+    const currentDay = startOfWeek.getDay();
+
+    const daysFromMonday =
+      currentDay === 0 ? 6 : currentDay - 1;
+
+    startOfWeek.setDate(
+      startOfWeek.getDate() - daysFromMonday
+    );
+
+    startOfWeek.setHours(0, 0, 0, 0);
+
+    const startOfNextWeek = new Date(
+      startOfWeek
+    );
+
+    startOfNextWeek.setDate(
+      startOfNextWeek.getDate() + 7
+    );
+
+    // =====================================================
+    // CURRENT MONTH
+    // =====================================================
+
     const startOfMonth = new Date(
       now.getFullYear(),
       now.getMonth(),
       1
     );
 
-    // Start of next month
     const startOfNextMonth = new Date(
       now.getFullYear(),
       now.getMonth() + 1,
       1
     );
 
-    // ==========================================
+    // =====================================================
+    // CURRENT YEAR
+    // =====================================================
+
+    const startOfYear = new Date(
+      now.getFullYear(),
+      0,
+      1
+    );
+
+    const startOfNextYear = new Date(
+      now.getFullYear() + 1,
+      0,
+      1
+    );
+
+    // =====================================================
+    // SELECT REPORT DATE RANGE
+    // =====================================================
+
+    let reportStartDate: Date;
+    let reportEndDate: Date;
+
+    switch (reportType) {
+      case "weekly":
+        reportStartDate = startOfWeek;
+        reportEndDate = startOfNextWeek;
+        break;
+
+      case "yearly":
+        reportStartDate = startOfYear;
+        reportEndDate = startOfNextYear;
+        break;
+
+      case "monthly":
+      default:
+        reportStartDate = startOfMonth;
+        reportEndDate = startOfNextMonth;
+        break;
+    }
+
+    // =====================================================
+    // COMMON WHERE CONDITION
+    // =====================================================
+
+    const reportWhere = {
+      userId: userId,
+      date: {
+        gte: reportStartDate,
+        lt: reportEndDate,
+      },
+    };
+
+    // =====================================================
+    // GET EXPENSES
+    //
+    // ExpenseChart ke liye amount + date
+    // CategoryChart ke liye category
+    // Payment Method ke liye paymentMethod
+    // =====================================================
+
+    const expenses = await prisma.expense.findMany({
+      where: reportWhere,
+
+      select: {
+        amount: true,
+        date: true,
+        category: true,
+        paymentMethod: true,
+      },
+
+      orderBy: {
+        date: "asc",
+      },
+    });
+
+    // =====================================================
     // 1. TOTAL NUMBER OF EXPENSES
-    // ==========================================
+    // =====================================================
 
-    const totalExpenses = await prisma.expense.count({
-      where: {
-        userId: userId,
-      },
-    });
+    const totalExpenses = expenses.length;
 
-    // ==========================================
+    // =====================================================
     // 2. TOTAL EXPENSE AMOUNT
-    // ==========================================
+    // =====================================================
 
-    const totalAmountResult = await prisma.expense.aggregate({
-      where: {
-        userId: userId,
-      },
-      _sum: {
-        amount: true,
-      },
-    });
+    const totalAmount = expenses.reduce(
+      (total, expense) =>
+        total + Number(expense.amount || 0),
+      0
+    );
 
-    const totalAmount = totalAmountResult._sum.amount || 0;
-
-    // ==========================================
+    // =====================================================
     // 3. TODAY'S EXPENSE
-    // ==========================================
+    //
+    // Ye current selected report se independent hai.
+    // =====================================================
 
-    const todayExpenseResult = await prisma.expense.aggregate({
-      where: {
-        userId: userId,
-
-        date: {
-          gte: startOfToday,
-          lt: startOfTomorrow,
-        },
-      },
-
-      _sum: {
-        amount: true,
-      },
-    });
-
-    const todayExpense =
-      todayExpenseResult._sum.amount || 0;
-
-    // ==========================================
-    // 4. CURRENT MONTH EXPENSE
-    // ==========================================
-
-    const monthlyExpenseResult = await prisma.expense.aggregate({
-      where: {
-        userId: userId,
-
-        date: {
-          gte: startOfMonth,
-          lt: startOfNextMonth,
-        },
-      },
-
-      _sum: {
-        amount: true,
-      },
-    });
-
-    const monthlyExpense =
-      monthlyExpenseResult._sum.amount || 0;
-
-    // ==========================================
-    // 5. AVERAGE EXPENSE
-    // ==========================================
-
-    const averageExpenseResult = await prisma.expense.aggregate({
-      where: {
-        userId: userId,
-      },
-
-      _avg: {
-        amount: true,
-      },
-    });
-
-    const averageExpense =
-      averageExpenseResult._avg.amount || 0;
-
-    // ==========================================
-    // 6. HIGHEST EXPENSE
-    // ==========================================
-
-    const highestExpenseResult =
+    const todayExpenseResult =
       await prisma.expense.aggregate({
         where: {
           userId: userId,
+          date: {
+            gte: startOfToday,
+            lt: startOfTomorrow,
+          },
         },
 
-        _max: {
+        _sum: {
           amount: true,
         },
       });
 
+    const todayExpense =
+      todayExpenseResult._sum.amount || 0;
+
+    // =====================================================
+    // 4. CURRENT MONTH EXPENSE
+    //
+    // Ye bhi current month ka actual total rahega.
+    // =====================================================
+
+    const monthlyExpenseResult =
+      await prisma.expense.aggregate({
+        where: {
+          userId: userId,
+          date: {
+            gte: startOfMonth,
+            lt: startOfNextMonth,
+          },
+        },
+
+        _sum: {
+          amount: true,
+        },
+      });
+
+    const monthlyExpense =
+      monthlyExpenseResult._sum.amount || 0;
+
+    // =====================================================
+    // 5. AVERAGE EXPENSE
+    // =====================================================
+
+    const averageExpense =
+      totalExpenses > 0
+        ? totalAmount / totalExpenses
+        : 0;
+
+    // =====================================================
+    // 6. HIGHEST EXPENSE
+    // =====================================================
+
     const highestExpense =
-      highestExpenseResult._max.amount || 0;
+      expenses.length > 0
+        ? Math.max(
+            ...expenses.map(
+              (expense) =>
+                Number(expense.amount || 0)
+            )
+          )
+        : 0;
 
-    // ==========================================
+    // =====================================================
     // 7. CATEGORY-WISE EXPENSE
-    // ==========================================
+    // =====================================================
 
-    const allExpenses = await prisma.expense.findMany({
-      where: {
-        userId: userId,
-      },
+    const categoryMap: Record<
+      string,
+      number
+    > = {};
 
-      select: {
-        amount: true,
-        category: true,
-        paymentMethod: true,
-      },
-    });
-
-    // ==========================================
-    // CATEGORY CALCULATION
-    // ==========================================
-
-    const categoryMap: Record<string, number> = {};
-
-    allExpenses.forEach((expense) => {
-      const category = expense.category || "Other";
+    expenses.forEach((expense) => {
+      const category =
+        expense.category?.trim() || "Other";
 
       if (!categoryMap[category]) {
         categoryMap[category] = 0;
       }
 
-      categoryMap[category] += expense.amount;
+      categoryMap[category] +=
+        Number(expense.amount || 0);
     });
 
-    const categoryWise = Object.entries(categoryMap)
+    const categoryWise = Object.entries(
+      categoryMap
+    )
       .map(([category, amount]) => ({
         category,
         amount,
       }))
-      .sort((a, b) => b.amount - a.amount);
+      .sort(
+        (a, b) => b.amount - a.amount
+      );
 
-    // ==========================================
+    // =====================================================
     // 8. PAYMENT METHOD-WISE EXPENSE
-    // ==========================================
+    // =====================================================
 
-    const paymentMethodMap: Record<string, number> = {};
+    const paymentMethodMap: Record<
+      string,
+      number
+    > = {};
 
-    allExpenses.forEach((expense) => {
+    expenses.forEach((expense) => {
       const paymentMethod =
-        expense.paymentMethod || "Other";
+        expense.paymentMethod?.trim() ||
+        "Other";
 
       if (!paymentMethodMap[paymentMethod]) {
         paymentMethodMap[paymentMethod] = 0;
       }
 
-      paymentMethodMap[paymentMethod] += expense.amount;
+      paymentMethodMap[paymentMethod] +=
+        Number(expense.amount || 0);
     });
 
-    const paymentMethodWise = Object.entries(
-      paymentMethodMap
-    )
-      .map(([paymentMethod, amount]) => ({
-        paymentMethod,
-        amount,
-      }))
-      .sort((a, b) => b.amount - a.amount);
+    const paymentMethodWise =
+      Object.entries(paymentMethodMap)
+        .map(
+          ([paymentMethod, amount]) => ({
+            paymentMethod,
+            amount,
+          })
+        )
+        .sort(
+          (a, b) => b.amount - a.amount
+        );
 
-    // ==========================================
+    // =====================================================
+    // 9. EXPENSE DATA FOR CHART
+    //
+    // Sirf amount + date frontend ko bhejenge.
+    // =====================================================
+
+    const chartExpenses = expenses.map(
+      (expense) => ({
+        amount: Number(expense.amount || 0),
+        date: expense.date.toISOString(),
+      })
+    );
+
+    // =====================================================
     // FINAL RESPONSE
-    // ==========================================
+    // =====================================================
 
     return NextResponse.json(
       {
         success: true,
 
+        reportType: reportType,
+
+        dateRange: {
+          start: reportStartDate.toISOString(),
+          end: reportEndDate.toISOString(),
+        },
+
         report: {
+          // Summary
           totalExpenses,
           totalAmount,
           todayExpense,
@@ -264,8 +396,14 @@ export async function GET() {
           averageExpense,
           highestExpense,
 
+          // CategoryChart
           categoryWise,
+
+          // Payment Method section
           paymentMethodWise,
+
+          // ExpenseChart
+          expenses: chartExpenses,
         },
       },
       {
@@ -273,7 +411,10 @@ export async function GET() {
       }
     );
   } catch (error) {
-    console.error("Reports API Error:", error);
+    console.error(
+      "Reports API Error:",
+      error
+    );
 
     return NextResponse.json(
       {

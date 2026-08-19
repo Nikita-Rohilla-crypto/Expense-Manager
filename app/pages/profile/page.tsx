@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
 
@@ -12,6 +13,8 @@ type Profile = {
 };
 
 export default function ProfilePage() {
+  const router = useRouter();
+
   const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -35,22 +38,14 @@ export default function ProfilePage() {
   }, []);
 
   const handleEdit = () => {
-    Swal.fire({
-      icon: "info",
-      title: "Edit Profile",
-      text: "Edit Profile feature will be added soon.",
-      confirmButtonColor: "#5E3122",
-    });
+    if (!user) return;
+
+    router.push(`/pages/profile/edit/${user.id}`);
   };
 
-  const handlePassword = () => {
-    Swal.fire({
-      icon: "info",
-      title: "Change Password",
-      text: "Change Password feature will be added soon.",
-      confirmButtonColor: "#5E3122",
-    });
-  };
+ const handlePassword = () => {
+  router.push("/pages/profile/change-password");
+};
 
   const handleLogout = () => {
     Swal.fire({
@@ -91,7 +86,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-100 flex justify-center items-center px-4 py-8">
       <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-8">
-
         {/* Heading */}
         <h1 className="text-4xl font-bold text-center text-[#5E3122] mb-8">
           My Profile
@@ -101,7 +95,7 @@ export default function ProfilePage() {
         <div className="flex flex-col items-center">
           <img
             src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-              user.name || user.email
+              user.name || user.email,
             )}&background=5E3122&color=fff&size=200`}
             alt="Profile"
             className="w-32 h-32 rounded-full border-4 border-[#5E3122]"
@@ -111,14 +105,11 @@ export default function ProfilePage() {
             {user.name || "Unnamed User"}
           </h2>
 
-          <p className="text-gray-500 mt-1">
-            Expense Manager User
-          </p>
+          <p className="text-gray-500 mt-1">Expense Manager User</p>
         </div>
 
         {/* Profile Details */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-
           <div className="bg-gray-50 rounded-lg p-4 shadow">
             <p className="text-gray-500">Full Name</p>
             <h3 className="text-lg font-semibold text-gray-900">
@@ -139,12 +130,10 @@ export default function ProfilePage() {
               ₹ {user.budget.toLocaleString("en-IN")}
             </h3>
           </div>
-
         </div>
 
         {/* Buttons */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-
           <button
             onClick={handleEdit}
             className="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition"
@@ -165,7 +154,6 @@ export default function ProfilePage() {
           >
             Logout
           </button>
-
         </div>
       </div>
     </div>
