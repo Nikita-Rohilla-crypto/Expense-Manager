@@ -1,10 +1,44 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 const prisma = new PrismaClient();
 
 export async function GET() {
   try {
+    // ==============================
+    // LOGGED-IN USER
+    // ==============================
+
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized. Please login first.",
+        },
+        { status: 401 }
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User not found.",
+        },
+        { status: 404 }
+      );
+    }
+
+    const userId = user.id;
+
     // ==============================
     // CURRENT DATE
     // ==============================
@@ -43,13 +77,16 @@ export async function GET() {
     // 1. TOTAL NUMBER OF EXPENSES
     // ==============================
 
-    const totalExpenses = await prisma.expense.count();
+    const totalExpenses = await prisma.expense.count({
+      where: { userId },
+    });
 
     // ==============================
     // 2. TOTAL AMOUNT OF ALL EXPENSES
     // ==============================
 
     const totalAmount = await prisma.expense.aggregate({
+      where: { userId },
       _sum: {
         amount: true,
       },
@@ -61,6 +98,7 @@ export async function GET() {
 
     const todayExpenses = await prisma.expense.aggregate({
       where: {
+        userId,
         date: {
           gte: startOfToday,
           lt: startOfTomorrow,
@@ -78,6 +116,7 @@ export async function GET() {
 
     const monthlyExpenses = await prisma.expense.aggregate({
       where: {
+        userId,
         date: {
           gte: startOfMonth,
           lt: startOfNextMonth,
@@ -93,10 +132,7 @@ export async function GET() {
     // 5. MONTHLY BUDGET
     // ==============================
 
-    // Abhi temporary budget value
-    // Baad mein isko User table se fetch kar sakte ho.
-
-    const budget = 20000;
+    const budget = user.budget;
 
     // ==============================
     // 6. REMAINING BUDGET
@@ -113,6 +149,7 @@ export async function GET() {
     // ==============================
 
     const recentExpenses = await prisma.expense.findMany({
+      where: { userId },
       orderBy: {
         date: "desc",
       },

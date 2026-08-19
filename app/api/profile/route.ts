@@ -1,17 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 
 // ==========================
-// GET Profile
+// GET Profile (current session user)
 // ==========================
 export async function GET() {
   try {
-    const user = await prisma.user.findFirst({
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { message: "Unauthorized. Please login first." },
+        { status: 401 }
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
       select: {
         id: true,
         name: true,
         email: true,
+        budget: true,
       },
     });
 
@@ -36,67 +49,22 @@ export async function GET() {
 
 
 // ==========================
-// POST Profile
-// ==========================
-export async function POST(request: NextRequest) {
-  try {
-    const { name, email, password } = await request.json();
-
-    if (!name || !email || !password) {
-      return NextResponse.json(
-        { message: "All fields are required." },
-        { status: 400 }
-      );
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        email: email.toLowerCase(),
-      },
-    });
-
-    if (existingUser) {
-      return NextResponse.json(
-        { message: "Email already exists." },
-        { status: 409 }
-      );
-    }
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email: email.toLowerCase(),
-        password,
-      },
-    });
-
-    return NextResponse.json(
-      {
-        message: "Profile Created Successfully.",
-        user,
-      },
-      { status: 201 }
-    );
-
-  } catch (error) {
-    console.error(error);
-
-    return NextResponse.json(
-      { message: "Unable to Create Profile." },
-      { status: 500 }
-    );
-  }
-}
-
-
-// ==========================
-// UPDATE Profile
+// UPDATE Profile (current session user)
 // ==========================
 export async function PUT(request: NextRequest) {
   try {
-    const { id, name, email } = await request.json();
+    const session = await getServerSession(authOptions);
 
-    if (!id || !name || !email) {
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { message: "Unauthorized. Please login first." },
+        { status: 401 }
+      );
+    }
+
+    const { name, email } = await request.json();
+
+    if (!name || !email) {
       return NextResponse.json(
         { message: "All fields are required." },
         { status: 400 }
@@ -105,11 +73,17 @@ export async function PUT(request: NextRequest) {
 
     const updatedUser = await prisma.user.update({
       where: {
-        id,
+        email: session.user.email,
       },
       data: {
         name,
         email: email.toLowerCase(),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        budget: true,
       },
     });
 

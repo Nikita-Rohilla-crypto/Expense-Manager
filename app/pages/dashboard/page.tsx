@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 
 type Expense = {
   id: string;
@@ -22,6 +23,8 @@ type DashboardData = {
 };
 
 export default function Dashboard() {
+  const { data: session } = useSession();
+
   const [dashboard, setDashboard] = useState<DashboardData>({
     totalExpenses: 0,
     totalAmount: 0,
@@ -77,7 +80,7 @@ export default function Dashboard() {
 
         <div>
           <h1 className="text-3xl font-bold text-[#2E2910]">
-            Welcome, Nikita 👋
+            Welcome, {session?.user?.name || "there"} 👋
           </h1>
 
           <p className="text-gray-600 mt-1">

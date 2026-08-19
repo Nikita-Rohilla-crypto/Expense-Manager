@@ -1,11 +1,9 @@
 "use client";
 
 import Swal from "sweetalert2";
-import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
 
 export default function LogoutPage() {
-  const router = useRouter();
-
   const handleLogout = async () => {
     const result = await Swal.fire({
       title: "Logout",
@@ -19,9 +17,6 @@ export default function LogoutPage() {
     });
 
     if (result.isConfirmed) {
-      // Remove saved login data
-      localStorage.removeItem("user");
-
       await Swal.fire({
         icon: "success",
         title: "Logged Out",
@@ -30,7 +25,8 @@ export default function LogoutPage() {
         showConfirmButton: false,
       });
 
-      router.push("/login");
+      // Clears the NextAuth session cookie and redirects.
+      await signOut({ callbackUrl: "/pages/login" });
     }
   };
 

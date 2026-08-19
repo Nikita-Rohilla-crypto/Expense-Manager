@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { getServerSession } from "next-auth";
+import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 // GET SINGLE EXPENSE
 export async function GET(
@@ -9,9 +9,16 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const session = await getServerSession(authOptions);
 
-    console.log("GET Expense ID:", id);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Please login first." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
 
     if (!id) {
       return NextResponse.json(
@@ -29,7 +36,7 @@ export async function GET(
       },
     });
 
-    if (!expense) {
+    if (!expense || expense.userId !== session.user.id) {
       return NextResponse.json(
         {
           success: false,
@@ -65,9 +72,16 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const session = await getServerSession(authOptions);
 
-    console.log("PUT Expense ID:", id);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Please login first." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
 
     const body = await request.json();
 
@@ -98,7 +112,7 @@ export async function PUT(
       },
     });
 
-    if (!existingExpense) {
+    if (!existingExpense || existingExpense.userId !== session.user.id) {
       return NextResponse.json(
         {
           success: false,
@@ -150,9 +164,16 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const session = await getServerSession(authOptions);
 
-    console.log("DELETE Expense ID:", id);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: "Please login first." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
 
     if (!id) {
       return NextResponse.json(
@@ -171,7 +192,7 @@ export async function DELETE(
       },
     });
 
-    if (!existingExpense) {
+    if (!existingExpense || existingExpense.userId !== session.user.id) {
       return NextResponse.json(
         {
           success: false,
