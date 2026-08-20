@@ -1,3 +1,6 @@
+
+
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -31,8 +34,9 @@ export default function ViewExpensePage() {
     try {
       setLoading(true);
 
-      const response = await fetch(`/api/expenses/${id}`);
-      
+      const response = await fetch(`/api/expenses/${id}`, {
+        cache: "no-store",
+      });
 
       const data = await response.json();
 
@@ -48,8 +52,9 @@ export default function ViewExpensePage() {
 
       Swal.fire({
         icon: "error",
-        title: "Error",
+        title: "Unable to Load Expense",
         text: "Expense details load nahi ho paaye.",
+        confirmButtonColor: "#5B3FA8",
       });
     } finally {
       setLoading(false);
@@ -78,13 +83,19 @@ export default function ViewExpensePage() {
   // =========================
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <div className="rounded-xl bg-white p-8 text-center shadow-sm">
-          <div className="mb-3 text-4xl">⏳</div>
+      <div className="flex min-h-screen items-center justify-center bg-[#F3F0FA] px-6">
+        <div className="text-center">
 
-          <p className="text-gray-600">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#D9D4E8] border-t-[#5B3FA8]" />
+
+          <p className="mt-5 text-sm font-semibold text-[#6D6880]">
             Loading expense details...
           </p>
+
+          <p className="mt-1 text-xs text-[#918C9E]">
+            Please wait a moment
+          </p>
+
         </div>
       </div>
     );
@@ -95,18 +106,23 @@ export default function ViewExpensePage() {
   // =========================
   if (!expense) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-        <div className="rounded-xl bg-white p-8 text-center shadow-sm">
+      <div className="flex min-h-screen items-center justify-center bg-[#F3F0FA] p-5">
 
-          <div className="mb-4 text-5xl">
+        <div className="w-full max-w-md rounded-[28px] border border-[#DDD8EA] bg-[#FAF9FD] p-8 text-center shadow-[0_15px_50px_rgba(38,31,70,0.10)]">
+
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#ECE8F5] text-4xl">
             💸
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-800">
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#7A70A2]">
+            Expense Manager
+          </p>
+
+          <h1 className="mt-2 text-2xl font-bold text-[#24213A]">
             Expense Not Found
           </h1>
 
-          <p className="mt-2 text-gray-500">
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#777286]">
             Ye expense available nahi hai ya delete ho chuka hai.
           </p>
 
@@ -114,7 +130,7 @@ export default function ViewExpensePage() {
             onClick={() =>
               router.push("/pages/expenses/all-expense")
             }
-            className="mt-6 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+            className="mt-7 w-full rounded-xl bg-[#5B3FA8] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#5B3FA8]/20 transition hover:bg-[#4C3292] hover:shadow-xl"
           >
             ← Back to All Expenses
           </button>
@@ -128,60 +144,113 @@ export default function ViewExpensePage() {
   // MAIN PAGE
   // =========================
   return (
-    <div className="min-h-screen bg-gray-100 p-4 md:p-8">
+    <main className="min-h-screen bg-[#F3F0FA] px-4 py-6 sm:px-6 lg:px-10">
 
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
 
-        {/* ================= HEADER ================= */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* =========================
+            HEADER
+        ========================== */}
+        <div className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">
-              Expense Details
-            </h1>
 
-            <p className="mt-1 text-gray-500">
-              View complete information about this expense
-            </p>
+            <button
+              onClick={() =>
+                router.push("/pages/expenses/all-expense")
+              }
+              className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#6D6880] transition hover:text-[#5B3FA8]"
+            >
+              <span className="text-lg">←</span>
+              Back to Expenses
+            </button>
+
+            <div className="flex items-center gap-4">
+
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#182848] text-2xl text-white shadow-lg shadow-[#182848]/20">
+                👁️
+              </div>
+
+              <div>
+
+                <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-[#7A70A2]">
+                  Expense Manager
+                </p>
+
+                <h1 className="text-3xl font-bold tracking-tight text-[#24213A]">
+                  Expense Details
+                </h1>
+
+                <p className="mt-1 text-sm text-[#777286]">
+                  View complete information about this expense
+                </p>
+
+              </div>
+
+            </div>
+
           </div>
 
-          <button
-            onClick={() =>
-              router.push("/pages/expenses/all-expense")
-            }
-            className="rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-700 transition hover:bg-gray-300"
-          >
-            ← Back
-          </button>
+          {/* Expense ID */}
+          <div className="rounded-2xl border border-[#DDD8EA] bg-[#FAF9FD] px-5 py-4 shadow-sm">
+
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#8A849A]">
+              Expense ID
+            </p>
+
+            <p className="mt-1 max-w-[190px] truncate text-xs font-semibold text-[#4A4560]">
+              {expense.id}
+            </p>
+
+          </div>
 
         </div>
 
-        {/* ================= EXPENSE CARD ================= */}
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
+        {/* =========================
+            MAIN CARD
+        ========================== */}
+        <div className="overflow-hidden rounded-[28px] border border-[#DDD8EA] bg-[#FAF9FD] shadow-[0_15px_50px_rgba(38,31,70,0.10)]">
 
-          {/* Top Section */}
-          <div className="border-b border-gray-200 p-6 md:p-8">
+          {/* =========================
+              EXPENSE SUMMARY
+          ========================== */}
+          <div className="border-b border-[#E4E0ED] bg-[#ECE8F5] p-6 sm:p-8">
 
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 
+              {/* Title */}
               <div>
-                <p className="text-sm font-medium text-gray-500">
+
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#7D7790]">
                   Expense Title
                 </p>
 
-                <h2 className="mt-1 text-3xl font-bold text-gray-800">
+                <h2 className="mt-2 break-words text-3xl font-bold text-[#29243D]">
                   {expense.title}
                 </h2>
+
+                <div className="mt-3 flex items-center gap-2">
+
+                  <span className="inline-flex h-2 w-2 rounded-full bg-[#5B3FA8]" />
+
+                  <span className="text-xs font-medium text-[#777286]">
+                    Expense transaction
+                  </span>
+
+                </div>
+
               </div>
 
-              <div className="text-left sm:text-right">
+              {/* Amount */}
+              <div className="rounded-2xl border border-[#DDD8EA] bg-[#FAF9FD] px-6 py-5 shadow-sm sm:min-w-[210px] sm:text-right">
 
-                <p className="text-sm font-medium text-gray-500">
-                  Amount
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#8A849A]">
+                  Total Amount
                 </p>
 
-                <p className="mt-1 text-3xl font-bold text-red-600">
-                  ₹{Number(expense.amount).toLocaleString("en-IN")}
+                <p className="mt-2 text-3xl font-bold text-[#5B3FA8]">
+                  ₹
+                  {Number(expense.amount).toLocaleString("en-IN")}
                 </p>
 
               </div>
@@ -190,97 +259,189 @@ export default function ViewExpensePage() {
 
           </div>
 
-          {/* Details */}
-          <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2 md:p-8">
+          {/* =========================
+              DETAILS
+          ========================== */}
+          <div className="p-6 sm:p-8">
 
-            {/* Category */}
-            <div className="rounded-xl bg-gray-50 p-5">
+            <div className="mb-6">
 
-              <p className="text-sm font-medium text-gray-500">
-                Category
+              <h3 className="text-lg font-bold text-[#29243D]">
+                Transaction Information
+              </h3>
+
+              <p className="mt-1 text-xs text-[#858091]">
+                Important details associated with this expense
               </p>
 
-              <div className="mt-3">
-                <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-                  {expense.category}
-                </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+              {/* CATEGORY */}
+              <div className="rounded-2xl border border-[#E0DBE9] bg-[#F1EFF7] p-5 transition hover:border-[#CFC7E0] hover:shadow-sm">
+
+                <div className="flex items-start gap-4">
+
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECE8F5] text-xl">
+                    🏷️
+                  </div>
+
+                  <div className="min-w-0">
+
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#858091]">
+                      Category
+                    </p>
+
+                    <div className="mt-2">
+
+                      <span className="inline-flex rounded-full bg-[#5B3FA8] px-4 py-1.5 text-xs font-bold text-white shadow-sm">
+                        {expense.category}
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
               </div>
 
-            </div>
+              {/* PAYMENT */}
+              <div className="rounded-2xl border border-[#E0DBE9] bg-[#F1EFF7] p-5 transition hover:border-[#CFC7E0] hover:shadow-sm">
 
-            {/* Payment Method */}
-            <div className="rounded-xl bg-gray-50 p-5">
+                <div className="flex items-start gap-4">
 
-              <p className="text-sm font-medium text-gray-500">
-                Payment Method
-              </p>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECE8F5] text-xl">
+                    💳
+                  </div>
 
-              <p className="mt-3 text-lg font-semibold text-gray-800">
-                {expense.paymentMethod}
-              </p>
+                  <div>
 
-            </div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#858091]">
+                      Payment Method
+                    </p>
 
-            {/* Expense Date */}
-            <div className="rounded-xl bg-gray-50 p-5">
+                    <p className="mt-2 text-base font-bold text-[#302B43]">
+                      {expense.paymentMethod || "Not specified"}
+                    </p>
 
-              <p className="text-sm font-medium text-gray-500">
-                Expense Date
-              </p>
+                  </div>
 
-              <p className="mt-3 text-lg font-semibold text-gray-800">
-                {formatDate(expense.date)}
-              </p>
+                </div>
 
-            </div>
+              </div>
 
-            {/* Created At */}
-            <div className="rounded-xl bg-gray-50 p-5">
+              {/* EXPENSE DATE */}
+              <div className="rounded-2xl border border-[#E0DBE9] bg-[#F1EFF7] p-5 transition hover:border-[#CFC7E0] hover:shadow-sm">
 
-              <p className="text-sm font-medium text-gray-500">
-                Created At
-              </p>
+                <div className="flex items-start gap-4">
 
-              <p className="mt-3 text-lg font-semibold text-gray-800">
-                {formatDate(expense.createdAt)}
-              </p>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECE8F5] text-xl">
+                    📅
+                  </div>
+
+                  <div>
+
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#858091]">
+                      Expense Date
+                    </p>
+
+                    <p className="mt-2 text-base font-bold text-[#302B43]">
+                      {formatDate(expense.date)}
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* CREATED AT */}
+              <div className="rounded-2xl border border-[#E0DBE9] bg-[#F1EFF7] p-5 transition hover:border-[#CFC7E0] hover:shadow-sm">
+
+                <div className="flex items-start gap-4">
+
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECE8F5] text-xl">
+                    🕒
+                  </div>
+
+                  <div>
+
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#858091]">
+                      Created At
+                    </p>
+
+                    <p className="mt-2 text-base font-bold text-[#302B43]">
+                      {formatDate(expense.createdAt)}
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
 
             </div>
 
           </div>
 
-          {/* Description */}
-          <div className="border-t border-gray-200 p-6 md:p-8">
+          {/* =========================
+              DESCRIPTION
+          ========================== */}
+          <div className="border-t border-[#E4E0ED] p-6 sm:p-8">
 
-            <p className="text-sm font-medium text-gray-500">
-              Description
-            </p>
+            <div className="mb-4">
 
-            <div className="mt-3 rounded-xl bg-gray-50 p-5">
+              <h3 className="text-lg font-bold text-[#29243D]">
+                Description
+              </h3>
+
+              <p className="mt-1 text-xs text-[#858091]">
+                Additional notes for this transaction
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl border border-[#E0DBE9] bg-[#F1EFF7] p-5">
 
               {expense.description ? (
-                <p className="leading-7 text-gray-700">
+
+                <p className="whitespace-pre-wrap leading-7 text-[#514B63]">
                   {expense.description}
                 </p>
+
               ) : (
-                <p className="italic text-gray-400">
-                  No description available.
-                </p>
+
+                <div className="flex items-center gap-3">
+
+                  <span className="text-xl">
+                    📝
+                  </span>
+
+                  <p className="text-sm italic text-[#918C9E]">
+                    No description available for this expense.
+                  </p>
+
+                </div>
+
               )}
 
             </div>
 
           </div>
 
-          {/* Actions */}
-          <div className="flex flex-col gap-3 border-t border-gray-200 p-6 sm:flex-row sm:justify-end md:p-8">
+          {/* =========================
+              ACTIONS
+          ========================== */}
+          <div className="flex flex-col gap-3 border-t border-[#E4E0ED] bg-[#F7F5FB] p-6 sm:flex-row sm:justify-end sm:p-8">
 
             {/* Back */}
             <button
               onClick={() =>
                 router.push("/pages/expenses/all-expense")
               }
-              className="rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-700 transition hover:bg-gray-300"
+              className="rounded-xl border border-[#D2CDDD] bg-[#ECE8F5] px-6 py-3 text-sm font-bold text-[#514B63] transition hover:bg-[#E3DEEF]"
             >
               ← All Expenses
             </button>
@@ -292,17 +453,33 @@ export default function ViewExpensePage() {
                   `/pages/expenses/edit/${expense.id}`
                 )
               }
-              className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5B3FA8] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#5B3FA8]/20 transition hover:bg-[#4C3292] hover:shadow-xl"
             >
-              ✏️ Edit Expense
+              ✏️
+              Edit Expense
             </button>
 
           </div>
 
         </div>
 
-      </div>
+        {/* =========================
+            FOOTER
+        ========================== */}
+        <div className="mt-5 text-center">
 
-    </div>
+          <p className="text-xs text-[#918C9E]">
+            Expense details are securely stored in your account.
+          </p>
+
+        </div>
+
+      </div>
+    </main>
   );
 }
+
+
+
+
+
