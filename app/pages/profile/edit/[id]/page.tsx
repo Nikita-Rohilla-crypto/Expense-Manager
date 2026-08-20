@@ -1,3 +1,6 @@
+
+
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -41,9 +44,7 @@ export default function EditProfilePage() {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to load profile"
-          );
+          throw new Error(data.message || "Failed to load profile");
         }
 
         const profile: Profile = data;
@@ -53,7 +54,9 @@ export default function EditProfilePage() {
             icon: "error",
             title: "Invalid Profile",
             text: "This profile does not belong to the current user.",
-            confirmButtonColor: "#4F46E5",
+            confirmButtonColor: "#6366F1",
+            background: "#111827",
+            color: "#FFFFFF",
           }).then(() => {
             router.push("/pages/profile");
           });
@@ -76,7 +79,9 @@ export default function EditProfilePage() {
             error instanceof Error
               ? error.message
               : "Unable to load profile.",
-          confirmButtonColor: "#4F46E5",
+          confirmButtonColor: "#6366F1",
+          background: "#111827",
+          color: "#FFFFFF",
         });
       } finally {
         setLoading(false);
@@ -115,7 +120,9 @@ export default function EditProfilePage() {
         icon: "warning",
         title: "Name Required",
         text: "Please enter your name.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
       return;
     }
@@ -125,7 +132,9 @@ export default function EditProfilePage() {
         icon: "warning",
         title: "Email Required",
         text: "Please enter your email.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
       return;
     }
@@ -137,7 +146,9 @@ export default function EditProfilePage() {
         icon: "warning",
         title: "Invalid Budget",
         text: "Please enter a valid budget.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
       return;
     }
@@ -147,7 +158,9 @@ export default function EditProfilePage() {
         icon: "warning",
         title: "Invalid Budget",
         text: "Budget cannot be negative.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
       return;
     }
@@ -180,7 +193,9 @@ export default function EditProfilePage() {
         icon: "success",
         title: "Profile Updated!",
         text: "Your profile has been updated successfully.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
 
       router.push("/pages/profile");
@@ -195,7 +210,9 @@ export default function EditProfilePage() {
           error instanceof Error
             ? error.message
             : "Something went wrong while updating your profile.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#6366F1",
+        background: "#111827",
+        color: "#FFFFFF",
       });
     } finally {
       setSaving(false);
@@ -207,15 +224,15 @@ export default function EditProfilePage() {
   // =========================
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center px-4">
-        <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-10 text-center">
-          <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin" />
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#111111] p-10 text-center shadow-2xl shadow-black/50">
+          <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-indigo-500/20 border-t-indigo-500 animate-spin" />
 
-          <h2 className="text-xl font-bold text-slate-800">
+          <h2 className="text-xl font-bold text-white">
             Loading Profile
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-gray-500">
             Please wait while we load your information...
           </p>
         </div>
@@ -227,7 +244,8 @@ export default function EditProfilePage() {
   // EDIT PROFILE PAGE
   // =========================
   return (
-    <div className="min-h-screen bg-[#F4F6FB] px-4 py-8 md:px-8">
+    <div className="min-h-screen bg-[#050505] px-4 py-8 md:px-8">
+
       <div className="mx-auto max-w-5xl">
 
         {/* =========================
@@ -236,16 +254,16 @@ export default function EditProfilePage() {
         <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
           <div>
-            <div className="flex items-center gap-2 text-sm font-medium text-indigo-600">
-              <span className="h-2 w-2 rounded-full bg-indigo-600" />
+            <div className="flex items-center gap-2 text-sm font-medium text-indigo-400">
+              <span className="h-2 w-2 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/50" />
               Account Settings
             </div>
 
-            <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-white md:text-4xl">
               Edit Profile
             </h1>
 
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-gray-500">
               Update your personal information and monthly budget.
             </p>
           </div>
@@ -254,7 +272,7 @@ export default function EditProfilePage() {
             type="button"
             onClick={() => router.push("/pages/profile")}
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#111111] px-5 py-3 font-semibold text-gray-300 shadow-lg transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             ← Back to Profile
           </button>
@@ -263,42 +281,50 @@ export default function EditProfilePage() {
         {/* =========================
             MAIN CARD
         ========================= */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+        <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0D0D0D] shadow-2xl shadow-black/50">
 
           {/* =========================
-              ROYAL HEADER
+              DARK HERO HEADER
           ========================= */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#111827] via-[#312E81] to-[#4F46E5] px-6 py-10 md:px-10">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#050505] via-[#111827] to-[#1E1B4B] px-6 py-10 md:px-10">
 
-            {/* Decorative circles */}
-            <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10" />
-            <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-indigo-400/10" />
+            {/* Decorative Glow */}
+            <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-indigo-600/10 blur-3xl" />
+
+            <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-purple-600/10 blur-3xl" />
+
+            <div className="absolute right-20 top-10 h-32 w-32 rounded-full border border-indigo-500/10" />
+
+            <div className="absolute left-20 bottom-8 h-20 w-20 rounded-full border border-purple-500/10" />
 
             <div className="relative flex flex-col items-center text-center">
 
               {/* Profile Image */}
-              <div className="rounded-full border-4 border-white/30 bg-white/10 p-1 shadow-2xl">
+              <div className="rounded-full border-4 border-indigo-500/30 bg-black/50 p-1 shadow-2xl shadow-indigo-900/30">
+
                 <img
                   src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
                     form.name || form.email || "User"
-                  )}&background=312E81&color=ffffff&size=200`}
+                  )}&background=111827&color=818CF8&size=200`}
                   alt="Profile"
                   className="h-32 w-32 rounded-full object-cover"
                 />
+
               </div>
 
               <h2 className="mt-5 text-2xl font-bold text-white md:text-3xl">
                 {form.name || "Your Name"}
               </h2>
 
-              <p className="mt-1 text-sm text-indigo-100">
+              <p className="mt-1 text-sm text-gray-400">
                 {form.email || "your@email.com"}
               </p>
 
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">
-                <span className="text-yellow-300">✦</span>
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-4 py-2 text-sm font-medium text-indigo-300 backdrop-blur-sm">
+                <span className="text-indigo-400">✦</span>
                 Expense Manager Account
               </div>
+
             </div>
           </div>
 
@@ -308,11 +334,11 @@ export default function EditProfilePage() {
           <div className="p-6 md:p-10">
 
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-xl font-bold text-white">
                 Personal Information
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-gray-500">
                 Keep your account details up to date.
               </p>
             </div>
@@ -327,13 +353,14 @@ export default function EditProfilePage() {
                 <div>
                   <label
                     htmlFor="name"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-gray-300"
                   >
                     Full Name
                   </label>
 
                   <div className="relative">
-                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500">
+
+                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400">
                       👤
                     </div>
 
@@ -344,8 +371,9 @@ export default function EditProfilePage() {
                       value={form.name}
                       onChange={handleChange}
                       placeholder="Enter your full name"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                      className="w-full rounded-xl border border-white/10 bg-[#151515] py-3.5 pl-12 pr-4 text-white outline-none transition placeholder:text-gray-600 hover:border-white/20 focus:border-indigo-500 focus:bg-[#181818] focus:ring-4 focus:ring-indigo-500/10"
                     />
+
                   </div>
                 </div>
 
@@ -355,13 +383,14 @@ export default function EditProfilePage() {
                 <div>
                   <label
                     htmlFor="email"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-gray-300"
                   >
                     Email Address
                   </label>
 
                   <div className="relative">
-                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500">
+
+                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400">
                       ✉️
                     </div>
 
@@ -372,8 +401,9 @@ export default function EditProfilePage() {
                       value={form.email}
                       onChange={handleChange}
                       placeholder="Enter your email"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                      className="w-full rounded-xl border border-white/10 bg-[#151515] py-3.5 pl-12 pr-4 text-white outline-none transition placeholder:text-gray-600 hover:border-white/20 focus:border-indigo-500 focus:bg-[#181818] focus:ring-4 focus:ring-indigo-500/10"
                     />
+
                   </div>
                 </div>
 
@@ -384,13 +414,14 @@ export default function EditProfilePage() {
 
                   <label
                     htmlFor="budget"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-gray-300"
                   >
                     Monthly Budget
                   </label>
 
                   <div className="relative">
-                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-indigo-600">
+
+                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-indigo-400">
                       ₹
                     </div>
 
@@ -402,18 +433,24 @@ export default function EditProfilePage() {
                       value={form.budget}
                       onChange={handleChange}
                       placeholder="Enter your monthly budget"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                      className="w-full rounded-xl border border-white/10 bg-[#151515] py-3.5 pl-12 pr-4 text-white outline-none transition placeholder:text-gray-600 hover:border-white/20 focus:border-indigo-500 focus:bg-[#181818] focus:ring-4 focus:ring-indigo-500/10"
                     />
+
                   </div>
 
-                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
-                    <span className="text-indigo-600">💡</span>
+                  {/* Budget Info */}
+                  <div className="mt-3 flex items-start gap-3 rounded-xl border border-indigo-500/10 bg-indigo-500/5 px-4 py-3">
 
-                    <p className="text-xs leading-5 text-indigo-700">
+                    <span className="text-indigo-400">
+                      💡
+                    </span>
+
+                    <p className="text-xs leading-5 text-indigo-300/80">
                       Your monthly budget helps Expense Manager
                       track your spending and understand your
                       remaining budget.
                     </p>
+
                   </div>
                 </div>
               </div>
@@ -421,7 +458,7 @@ export default function EditProfilePage() {
               {/* =========================
                   DIVIDER
               ========================= */}
-              <div className="my-8 h-px bg-slate-100" />
+              <div className="my-8 h-px bg-white/10" />
 
               {/* =========================
                   ACTION BUTTONS
@@ -433,7 +470,7 @@ export default function EditProfilePage() {
                   type="button"
                   onClick={() => router.push("/pages/profile")}
                   disabled={saving}
-                  className="rounded-xl border border-slate-200 bg-white px-7 py-3.5 font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-white/10 bg-[#151515] px-7 py-3.5 font-semibold text-gray-300 transition hover:border-white/20 hover:bg-[#1A1A1A] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -442,17 +479,21 @@ export default function EditProfilePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-gradient-to-r from-[#312E81] to-[#4F46E5] px-7 py-3.5 font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:from-[#27236B] hover:to-[#4338CA] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-indigo-900/30 transition hover:from-indigo-500 hover:to-violet-500 hover:shadow-xl hover:shadow-indigo-900/40 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? (
                     <span className="flex items-center justify-center gap-2">
+
                       <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+
                       Updating...
+
                     </span>
                   ) : (
                     "✓ Update Profile"
                   )}
                 </button>
+
               </div>
             </form>
           </div>
@@ -461,13 +502,18 @@ export default function EditProfilePage() {
         {/* =========================
             SECURITY NOTE
         ========================= */}
-        <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
+        <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-gray-600">
           <span>🔒</span>
-          <span>Your profile information is securely managed.</span>
+          <span>
+            Your profile information is securely managed.
+          </span>
         </div>
+
       </div>
     </div>
   );
 }
+
+
 
 

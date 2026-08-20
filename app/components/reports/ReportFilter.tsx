@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  CalendarDays,
+  BarChart3,
+  TrendingUp,
+  Check,
+  Sparkles,
+} from "lucide-react";
+
 interface ReportFilterProps {
   selectedPeriod: "weekly" | "monthly" | "yearly";
   onPeriodChange: (
@@ -15,53 +23,64 @@ export default function ReportFilter({
     {
       label: "Weekly",
       value: "weekly" as const,
-      icon: "📅",
-      description: "7 days",
+      description: "Last 7 days",
+      icon: CalendarDays,
     },
     {
       label: "Monthly",
       value: "monthly" as const,
-      icon: "📊",
-      description: "This month",
+      description: "Current month",
+      icon: BarChart3,
     },
     {
       label: "Yearly",
       value: "yearly" as const,
-      icon: "📈",
-      description: "12 months",
+      description: "Last 12 months",
+      icon: TrendingUp,
     },
   ];
+
+  const currentFilter = filters.find(
+    (filter) => filter.value === selectedPeriod
+  );
 
   return (
     <div className="w-full">
 
-      {/* =================================================
+      {/* =====================================================
           HEADER
-      ================================================== */}
+      ====================================================== */}
 
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+        {/* Left */}
 
         <div className="flex items-center gap-4">
 
-          {/* Icon */}
-
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#5B3FA8] text-lg text-white shadow-md shadow-[#5B3FA8]/20">
-            📊
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D4AF37] text-[#0B1026] shadow-lg shadow-[#D4AF37]/10">
+            <BarChart3 size={21} />
           </div>
-
-          {/* Text */}
 
           <div>
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A70A2]">
-              Analytics
-            </p>
+            <div className="flex items-center gap-2">
 
-            <h2 className="mt-1 text-xl font-bold text-[#29243D]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+                Analytics
+              </p>
+
+              <Sparkles
+                size={12}
+                className="text-[#D4AF37]"
+              />
+
+            </div>
+
+            <h2 className="mt-1 text-xl font-bold text-white">
               Expense Report
             </h2>
 
-            <p className="mt-1 text-xs text-[#858091]">
+            <p className="mt-1 text-xs text-slate-400">
               Select a period to analyze your spending.
             </p>
 
@@ -69,98 +88,132 @@ export default function ReportFilter({
 
         </div>
 
-        {/* Active Period Badge */}
+        {/* Current View */}
 
-        <div className="hidden rounded-xl border border-[#D8D1E5] bg-[#F5F3F9] px-4 py-2 sm:block">
+        <div className="hidden items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#151D35] px-4 py-3 sm:flex">
 
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#858091]">
-            Current View
-          </p>
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4AF37]/10">
+            <Check
+              size={16}
+              className="text-[#D4AF37]"
+            />
+          </div>
 
-          <p className="mt-0.5 text-sm font-bold capitalize text-[#5B3FA8]">
-            {selectedPeriod}
-          </p>
+          <div>
+
+            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              Current View
+            </p>
+
+            <p className="mt-0.5 text-sm font-bold capitalize text-[#D4AF37]">
+              {selectedPeriod}
+            </p>
+
+          </div>
 
         </div>
 
       </div>
 
-      {/* =================================================
+      {/* =====================================================
           FILTER CONTAINER
-      ================================================== */}
+      ====================================================== */}
 
-      <div className="rounded-2xl border border-[#DDD8EA] bg-[#F5F3F9] p-1.5">
+      <div className="rounded-[22px] border border-white/[0.07] bg-[#0D1428] p-2">
 
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
 
           {filters.map((filter) => {
 
             const isActive =
-              selectedPeriod ===
-              filter.value;
+              selectedPeriod === filter.value;
+
+            const Icon = filter.icon;
 
             return (
               <button
                 key={filter.value}
                 type="button"
                 onClick={() =>
-                  onPeriodChange(
-                    filter.value
-                  )
+                  onPeriodChange(filter.value)
                 }
                 aria-pressed={isActive}
-                className={`group relative flex items-center gap-3 rounded-xl px-4 py-3.5 text-left transition-all duration-300 ${
+                className={`group relative overflow-hidden rounded-2xl p-4 text-left transition-all duration-300 ${
                   isActive
-                    ? "bg-[#182848] text-white shadow-[0_6px_18px_rgba(24,40,72,0.18)]"
-                    : "bg-transparent text-[#5F596E] hover:bg-[#FAF9FD] hover:text-[#302B43]"
+                    ? "bg-[#182848] shadow-[0_8px_25px_rgba(0,0,0,0.18)]"
+                    : "bg-transparent hover:bg-[#151D35]"
                 }`}
               >
 
-                {/* Icon */}
-
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base transition-all duration-300 ${
-                    isActive
-                      ? "bg-white/10 text-white"
-                      : "bg-[#ECE8F5] text-[#5B3FA8] group-hover:bg-[#E5E0F0]"
-                  }`}
-                >
-                  {filter.icon}
-                </div>
-
-                {/* Label */}
-
-                <div className="min-w-0 flex-1">
-
-                  <p
-                    className={`text-sm font-bold ${
-                      isActive
-                        ? "text-white"
-                        : "text-[#302B43]"
-                    }`}
-                  >
-                    {filter.label}
-                  </p>
-
-                  <p
-                    className={`mt-0.5 text-[11px] ${
-                      isActive
-                        ? "text-[#D5D0E4]"
-                        : "text-[#858091]"
-                    }`}
-                  >
-                    {filter.description}
-                  </p>
-
-                </div>
-
-                {/* Active Indicator */}
+                {/* Active Glow */}
 
                 {isActive && (
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5B3FA8] text-xs font-bold text-white shadow-sm">
-                    ✓
-                  </div>
+                  <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-[#D4AF37]/10 blur-2xl" />
                 )}
+
+                <div className="relative flex items-center gap-4">
+
+                  {/* Icon */}
+
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
+                      isActive
+                        ? "bg-[#D4AF37] text-[#0B1026] shadow-md shadow-[#D4AF37]/10"
+                        : "bg-[#151D35] text-slate-500 group-hover:bg-[#1A243D] group-hover:text-[#D4AF37]"
+                    }`}
+                  >
+                    <Icon size={19} />
+                  </div>
+
+                  {/* Text */}
+
+                  <div className="min-w-0 flex-1">
+
+                    <p
+                      className={`text-sm font-bold ${
+                        isActive
+                          ? "text-white"
+                          : "text-slate-300 group-hover:text-white"
+                      }`}
+                    >
+                      {filter.label}
+                    </p>
+
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        isActive
+                          ? "text-slate-400"
+                          : "text-slate-600 group-hover:text-slate-500"
+                      }`}
+                    >
+                      {filter.description}
+                    </p>
+
+                  </div>
+
+                  {/* Check */}
+
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "bg-[#D4AF37] text-[#0B1026] scale-100"
+                        : "scale-75 bg-white/[0.04] text-transparent"
+                    }`}
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </div>
+
+                </div>
+
+                {/* Bottom Active Line */}
+
+                <div
+                  className={`absolute bottom-0 left-4 right-4 h-[2px] rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "bg-[#D4AF37] opacity-100"
+                      : "bg-transparent opacity-0"
+                  }`}
+                />
 
               </button>
             );
@@ -170,26 +223,41 @@ export default function ReportFilter({
 
       </div>
 
-      {/* =================================================
+      {/* =====================================================
           MOBILE CURRENT VIEW
-      ================================================== */}
+      ====================================================== */}
 
-      <div className="mt-4 flex items-center justify-between rounded-xl border border-[#E2DDEB] bg-[#FAF9FD] px-4 py-3 sm:hidden">
+      <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/[0.07] bg-[#151D35] px-4 py-3 sm:hidden">
 
-        <div>
+        <div className="flex items-center gap-3">
 
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#858091]">
-            Current View
-          </p>
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4AF37]/10">
 
-          <p className="mt-0.5 text-sm font-bold capitalize text-[#5B3FA8]">
-            {selectedPeriod} Report
-          </p>
+            {currentFilter && (
+              <currentFilter.icon
+                size={16}
+                className="text-[#D4AF37]"
+              />
+            )}
+
+          </div>
+
+          <div>
+
+            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              Current View
+            </p>
+
+            <p className="mt-0.5 text-sm font-bold text-white">
+              {currentFilter?.label} Report
+            </p>
+
+          </div>
 
         </div>
 
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ECE8F5] text-sm">
-          ✓
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D4AF37] text-[#0B1026]">
+          <Check size={15} strokeWidth={3} />
         </div>
 
       </div>
@@ -197,5 +265,8 @@ export default function ReportFilter({
     </div>
   );
 }
+
+
+
 
 

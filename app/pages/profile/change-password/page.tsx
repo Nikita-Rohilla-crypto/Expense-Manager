@@ -3,6 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import {
+  Lock,
+  ShieldCheck,
+  Check,
+  X,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  KeyRound,
+  UserRoundCheck,
+  AlertCircle,
+} from "lucide-react";
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -19,9 +31,10 @@ export default function ChangePasswordPage() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // =========================
+  // ==========================================
   // HANDLE INPUT CHANGE
-  // =========================
+  // ==========================================
+
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -33,60 +46,89 @@ export default function ChangePasswordPage() {
     }));
   };
 
-  // =========================
+  // ==========================================
   // HANDLE SUBMIT
-  // =========================
+  // ==========================================
+
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
+    // Current password validation
     if (!form.currentPassword.trim()) {
       Swal.fire({
         icon: "warning",
         title: "Current Password Required",
         text: "Please enter your current password.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
       return;
     }
 
+    // New password validation
     if (!form.newPassword.trim()) {
       Swal.fire({
         icon: "warning",
         title: "New Password Required",
         text: "Please enter a new password.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
       return;
     }
 
+    // Password length
     if (form.newPassword.length < 6) {
       Swal.fire({
         icon: "warning",
         title: "Password Too Short",
         text: "New password must contain at least 6 characters.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
       return;
     }
 
+    // Confirm password
     if (!form.confirmPassword.trim()) {
       Swal.fire({
         icon: "warning",
         title: "Confirm Password",
         text: "Please confirm your new password.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
       return;
     }
 
+    // Password match
     if (form.newPassword !== form.confirmPassword) {
       Swal.fire({
         icon: "error",
         title: "Passwords Do Not Match",
         text: "New password and confirm password must be the same.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
+      });
+      return;
+    }
+
+    // Same password check
+    if (form.currentPassword === form.newPassword) {
+      Swal.fire({
+        icon: "warning",
+        title: "Choose a Different Password",
+        text: "Your new password should be different from your current password.",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
       return;
     }
@@ -120,7 +162,9 @@ export default function ChangePasswordPage() {
         icon: "success",
         title: "Password Changed!",
         text: "Your password has been changed successfully.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
 
       setForm({
@@ -132,7 +176,10 @@ export default function ChangePasswordPage() {
       router.push("/pages/profile");
       router.refresh();
     } catch (error) {
-      console.error("Change Password Error:", error);
+      console.error(
+        "Change Password Error:",
+        error
+      );
 
       Swal.fire({
         icon: "error",
@@ -141,16 +188,19 @@ export default function ChangePasswordPage() {
           error instanceof Error
             ? error.message
             : "Something went wrong while changing your password.",
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#10B981",
+        background: "#0A0A0A",
+        color: "#FFFFFF",
       });
     } finally {
       setLoading(false);
     }
   };
 
-  // =========================
-  // PASSWORD INPUT
-  // =========================
+  // ==========================================
+  // PASSWORD INPUT COMPONENT
+  // ==========================================
+
   const PasswordInput = ({
     id,
     name,
@@ -166,233 +216,347 @@ export default function ChangePasswordPage() {
     value: string;
     placeholder: string;
     showPassword: boolean;
-    setShowPassword: React.Dispatch<React.SetStateAction<boolean>>;
+    setShowPassword: React.Dispatch<
+      React.SetStateAction<boolean>
+    >;
   }) => {
     return (
       <div>
         <label
           htmlFor={id}
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-2.5 block text-xs font-bold uppercase tracking-[0.12em] text-zinc-500"
         >
           {label}
         </label>
 
         <div className="relative">
-          {/* Lock Icon */}
-          <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500">
-            🔒
+          {/* Left Icon */}
+          <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+            <Lock
+              size={17}
+              className="text-zinc-600"
+            />
           </div>
 
+          {/* Input */}
           <input
             id={id}
             name={name}
-            type={showPassword ? "text" : "password"}
+            type={
+              showPassword
+                ? "text"
+                : "password"
+            }
             value={value}
             onChange={handleChange}
             placeholder={placeholder}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+            disabled={loading}
+            className="w-full rounded-xl border border-white/10 bg-[#111111] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition-all duration-300 placeholder:text-zinc-700 hover:border-white/15 focus:border-[#10B981]/50 focus:bg-[#121212] focus:ring-4 focus:ring-[#10B981]/10 disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           {/* Show / Hide */}
           <button
             type="button"
             onClick={() =>
-              setShowPassword((previous) => !previous)
+              setShowPassword(
+                (previous) => !previous
+              )
             }
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-lg text-slate-400 transition hover:text-indigo-600"
+            disabled={loading}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-600 transition-colors hover:text-[#10B981] disabled:cursor-not-allowed"
             aria-label={
               showPassword
                 ? "Hide password"
                 : "Show password"
             }
           >
-            {showPassword ? "🙈" : "👁️"}
+            {showPassword ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )}
           </button>
         </div>
       </div>
     );
   };
 
+  // ==========================================
+  // PAGE
+  // ==========================================
+
   return (
-    <div className="min-h-screen bg-[#F4F6FB] px-4 py-8 md:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-black px-4 py-6 text-white md:px-8 md:py-10">
 
-      <div className="mx-auto max-w-5xl">
+      {/* =====================================
+          BACKGROUND GLOW
+      ====================================== */}
 
-        {/* =========================
-            TOP HEADER
-        ========================= */}
-        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="pointer-events-none fixed -right-64 -top-64 h-[700px] w-[700px] rounded-full bg-[#10B981]/5 blur-3xl" />
+
+      <div className="pointer-events-none fixed -bottom-64 -left-64 h-[700px] w-[700px] rounded-full bg-[#10B981]/5 blur-3xl" />
+
+      <div className="pointer-events-none fixed left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.015] blur-3xl" />
+
+      {/* =====================================
+          MAIN CONTAINER
+      ====================================== */}
+
+      <div className="relative z-10 mx-auto max-w-6xl">
+
+        {/* =====================================
+            HEADER
+        ====================================== */}
+
+        <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 
           <div>
-            <div className="flex items-center gap-2 text-sm font-medium text-indigo-600">
-              <span className="h-2 w-2 rounded-full bg-indigo-600" />
-              Security Settings
+            <div className="flex items-center gap-2">
+
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#10B981]/20 bg-[#10B981]/10">
+                <ShieldCheck
+                  size={15}
+                  className="text-[#10B981]"
+                />
+              </div>
+
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#10B981]">
+                Security Settings
+              </p>
+
             </div>
 
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
               Change Password
             </h1>
 
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-sm text-zinc-500">
               Keep your Expense Manager account secure.
             </p>
           </div>
 
+          {/* Back Button */}
+
           <button
             type="button"
-            onClick={() => router.push("/pages/profile")}
+            onClick={() =>
+              router.push("/pages/profile")
+            }
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="group flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] px-5 py-3 text-sm font-semibold text-zinc-400 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#111111] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            ← Back to Profile
+            <ArrowLeft
+              size={16}
+              className="transition-transform duration-300 group-hover:-translate-x-1"
+            />
+
+            Back to Profile
           </button>
+
         </div>
 
-        {/* =========================
+        {/* =====================================
             MAIN GRID
-        ========================= */}
+        ====================================== */}
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
-          {/* =========================
-              SECURITY INFO
-          ========================= */}
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/50">
+          {/* ===================================
+              SECURITY CARD
+          ==================================== */}
 
-            {/* Royal Header */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#111827] via-[#312E81] to-[#4F46E5] p-7">
+          <section className="overflow-hidden rounded-[28px] border border-white/10 bg-[#0A0A0A] shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
 
-              <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-white/10" />
+            {/* Security Header */}
 
-              <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-indigo-400/10" />
+            <div className="relative overflow-hidden border-b border-white/10 bg-[#0D0D0D] p-7">
+
+              {/* Glow */}
+
+              <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#10B981]/10 blur-3xl" />
+
+              <div className="absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-[#10B981]/5 blur-3xl" />
 
               <div className="relative">
 
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-2xl backdrop-blur-sm">
-                  🔐
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#10B981]/20 bg-[#10B981]/10">
+                  <ShieldCheck
+                    size={25}
+                    className="text-[#10B981]"
+                  />
                 </div>
 
-                <h2 className="text-xl font-bold text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#10B981]">
+                  Account Protection
+                </p>
+
+                <h2 className="mt-2 text-2xl font-bold text-white">
                   Account Security
                 </h2>
 
-                <p className="mt-2 text-sm leading-6 text-indigo-100">
-                  Protect your account with a strong and
-                  unique password.
+                <p className="mt-2 text-sm leading-6 text-zinc-500">
+                  Protect your account with a strong
+                  and unique password.
                 </p>
+
               </div>
             </div>
 
             {/* Security Tips */}
+
             <div className="p-6">
 
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-                Password Tips
-              </h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-600">
+                Password Guidelines
+              </p>
 
               <div className="mt-5 space-y-4">
 
+                {/* Tip 1 */}
+
                 <div className="flex gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    ✓
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#10B981]/20 bg-[#10B981]/10">
+                    <Check
+                      size={15}
+                      className="text-[#10B981]"
+                    />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-white">
                       Use 6+ characters
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-slate-400">
-                      Longer passwords are generally harder
-                      to guess.
+                    <p className="mt-1 text-xs leading-5 text-zinc-600">
+                      Longer passwords are generally
+                      harder to guess.
                     </p>
                   </div>
+
                 </div>
 
+                {/* Tip 2 */}
+
                 <div className="flex gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    ✓
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#10B981]/20 bg-[#10B981]/10">
+                    <Check
+                      size={15}
+                      className="text-[#10B981]"
+                    />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-white">
                       Avoid common passwords
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-slate-400">
-                      Don't use easily predictable passwords.
+                    <p className="mt-1 text-xs leading-5 text-zinc-600">
+                      Avoid easily predictable
+                      passwords.
                     </p>
                   </div>
+
                 </div>
 
+                {/* Tip 3 */}
+
                 <div className="flex gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    ✓
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#10B981]/20 bg-[#10B981]/10">
+                    <Check
+                      size={15}
+                      className="text-[#10B981]"
+                    />
                   </div>
 
                   <div>
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-white">
                       Keep it private
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-slate-400">
-                      Never share your password with anyone.
+                    <p className="mt-1 text-xs leading-5 text-zinc-600">
+                      Never share your password
+                      with anyone.
                     </p>
                   </div>
+
                 </div>
 
               </div>
 
-              {/* Security Badge */}
-              <div className="mt-7 flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-                <div className="text-xl">
-                  🛡️
-                </div>
+              {/* Secure Badge */}
 
-                <div>
-                  <p className="text-sm font-semibold text-indigo-800">
-                    Secure Account
-                  </p>
+              <div className="mt-7 rounded-2xl border border-[#10B981]/20 bg-[#10B981]/5 p-4">
 
-                  <p className="text-xs text-indigo-600">
-                    Your password is protected.
-                  </p>
-                </div>
-              </div>
+                <div className="flex items-center gap-3">
 
-            </div>
-          </div>
-
-          {/* =========================
-              PASSWORD FORM
-          ========================= */}
-          <div className="lg:col-span-2">
-
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
-
-              {/* Form Header */}
-              <div className="border-b border-slate-100 bg-slate-50/70 px-6 py-6 md:px-8">
-
-                <div className="flex items-center gap-4">
-
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-xl text-indigo-600">
-                    🔑
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#10B981]/20 bg-[#10B981]/10">
+                    <Lock
+                      size={17}
+                      className="text-[#10B981]"
+                    />
                   </div>
 
                   <div>
-                    <h2 className="text-xl font-bold text-slate-900">
-                      Update Password
-                    </h2>
+                    <p className="text-sm font-semibold text-white">
+                      Secure Account
+                    </p>
 
-                    <p className="mt-1 text-sm text-slate-500">
-                      Enter your current password and choose
-                      a new one.
+                    <p className="mt-1 text-xs text-zinc-600">
+                      Your password is protected.
                     </p>
                   </div>
 
                 </div>
+
               </div>
 
-              {/* Form */}
+            </div>
+
+          </section>
+
+          {/* ===================================
+              PASSWORD FORM
+          ==================================== */}
+
+          <section className="lg:col-span-2">
+
+            <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[#0A0A0A] shadow-[0_25px_80px_rgba(0,0,0,0.6)]">
+
+              {/* Form Header */}
+
+              <div className="border-b border-white/10 bg-[#0D0D0D] px-6 py-6 md:px-8">
+
+                <div className="flex items-center gap-4">
+
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/20 bg-[#10B981]/10">
+                    <KeyRound
+                      size={20}
+                      className="text-[#10B981]"
+                    />
+                  </div>
+
+                  <div>
+
+                    <h2 className="text-xl font-bold text-white">
+                      Update Password
+                    </h2>
+
+                    <p className="mt-1 text-sm text-zinc-600">
+                      Enter your current password and
+                      choose a new one.
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* Form Body */}
+
               <div className="p-6 md:p-8">
 
                 <form onSubmit={handleSubmit}>
@@ -400,6 +564,7 @@ export default function ChangePasswordPage() {
                   <div className="space-y-6">
 
                     {/* Current Password */}
+
                     <PasswordInput
                       id="currentPassword"
                       name="currentPassword"
@@ -407,11 +572,15 @@ export default function ChangePasswordPage() {
                       value={form.currentPassword}
                       placeholder="Enter your current password"
                       showPassword={showCurrent}
-                      setShowPassword={setShowCurrent}
+                      setShowPassword={
+                        setShowCurrent
+                      }
                     />
 
                     {/* New Password */}
+
                     <div>
+
                       <PasswordInput
                         id="newPassword"
                         name="newPassword"
@@ -419,16 +588,27 @@ export default function ChangePasswordPage() {
                         value={form.newPassword}
                         placeholder="Enter your new password"
                         showPassword={showNew}
-                        setShowPassword={setShowNew}
+                        setShowPassword={
+                          setShowNew
+                        }
                       />
 
-                      <p className="mt-2 text-xs text-slate-400">
-                        Your new password must contain at least
-                        6 characters.
-                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <AlertCircle
+                          size={13}
+                          className="text-zinc-700"
+                        />
+
+                        <p className="text-xs text-zinc-600">
+                          Your new password must contain
+                          at least 6 characters.
+                        </p>
+                      </div>
+
                     </div>
 
                     {/* Confirm Password */}
+
                     <PasswordInput
                       id="confirmPassword"
                       name="confirmPassword"
@@ -436,345 +616,134 @@ export default function ChangePasswordPage() {
                       value={form.confirmPassword}
                       placeholder="Re-enter your new password"
                       showPassword={showConfirm}
-                      setShowPassword={setShowConfirm}
+                      setShowPassword={
+                        setShowConfirm
+                      }
                     />
 
                     {/* Password Match */}
+
                     {form.confirmPassword.length > 0 && (
                       <div
-                        className={`rounded-xl px-4 py-3 text-sm font-medium ${
+                        className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${
                           form.newPassword ===
                           form.confirmPassword
-                            ? "border border-indigo-100 bg-indigo-50 text-indigo-700"
-                            : "border border-red-100 bg-red-50 text-red-600"
+                            ? "border-[#10B981]/20 bg-[#10B981]/5 text-[#10B981]"
+                            : "border-red-500/20 bg-red-500/5 text-red-400"
                         }`}
                       >
+
                         {form.newPassword ===
-                        form.confirmPassword
-                          ? "✓ Passwords match"
-                          : "✕ Passwords do not match"}
+                        form.confirmPassword ? (
+                          <>
+                            <Check size={17} />
+                            Passwords match
+                          </>
+                        ) : (
+                          <>
+                            <X size={17} />
+                            Passwords do not match
+                          </>
+                        )}
+
                       </div>
                     )}
+
                   </div>
 
                   {/* Divider */}
-                  <div className="my-8 h-px bg-slate-100" />
+
+                  <div className="my-8 h-px bg-white/5" />
 
                   {/* Buttons */}
+
                   <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+
+                    {/* Cancel */}
 
                     <button
                       type="button"
                       onClick={() =>
-                        router.push("/pages/profile")
+                        router.push(
+                          "/pages/profile"
+                        )
                       }
                       disabled={loading}
-                      className="rounded-xl border border-slate-200 bg-white px-7 py-3.5 font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-xl border border-white/10 bg-[#111111] px-7 py-3.5 font-semibold text-zinc-400 transition-all duration-300 hover:border-white/20 hover:bg-[#151515] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Cancel
                     </button>
 
+                    {/* Submit */}
+
                     <button
                       type="submit"
                       disabled={loading}
-                      className="rounded-xl bg-gradient-to-r from-[#312E81] to-[#4F46E5] px-7 py-3.5 font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:from-[#27236B] hover:to-[#4338CA] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-7 py-3.5 font-bold text-black shadow-[0_10px_30px_rgba(16,185,129,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#34D399] hover:shadow-[0_15px_35px_rgba(16,185,129,0.18)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
+
                       {loading ? (
-                        <span className="flex items-center justify-center gap-2">
-                          <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        <>
+                          <span className="h-5 w-5 animate-spin rounded-full border-2 border-black/20 border-t-black" />
                           Changing...
-                        </span>
+                        </>
                       ) : (
-                        "🔐 Change Password"
+                        <>
+                          <Lock
+                            size={17}
+                            className="transition-transform duration-300 group-hover:scale-110"
+                          />
+                          Change Password
+                        </>
                       )}
+
                     </button>
 
                   </div>
 
                 </form>
+
               </div>
+
             </div>
 
-          </div>
+          </section>
+
         </div>
 
-        {/* =========================
-            FOOTER NOTE
-        ========================= */}
-        <div className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
-          <span>🔒</span>
-          <span>
-            Your password is securely processed and never displayed.
-          </span>
-        </div>
+        {/* =====================================
+            BOTTOM SECURITY MESSAGE
+        ====================================== */}
+
+        <footer className="mt-10 pb-5 text-center">
+
+          <div className="mx-auto mb-5 h-px max-w-lg bg-white/5" />
+
+          <div className="flex items-center justify-center gap-2">
+
+            <UserRoundCheck
+              size={14}
+              className="text-[#10B981]"
+            />
+
+            <p className="text-xs text-zinc-600">
+              Your password is securely processed
+              and never displayed.
+            </p>
+
+          </div>
+
+          <p className="mt-3 text-[11px] text-zinc-800">
+            © 2026 ExpenseFlow · Smart Expense Management
+          </p>
+
+        </footer>
 
       </div>
-    </div>
+    </main>
   );
 }
 
-// "use client";
 
-// import { useState } from "react";
-// import { useRouter } from "next/navigation";
-// import Swal from "sweetalert2";
 
-// export default function ChangePasswordPage() {
-//   const router = useRouter();
 
-//   const [form, setForm] = useState({
-//     currentPassword: "",
-//     newPassword: "",
-//     confirmPassword: "",
-//   });
-
-//   const [loading, setLoading] = useState(false);
-
-//   // =========================
-//   // HANDLE INPUT CHANGE
-//   // =========================
-//   const handleChange = (
-//     event: React.ChangeEvent<HTMLInputElement>
-//   ) => {
-//     const { name, value } = event.target;
-
-//     setForm((previous) => ({
-//       ...previous,
-//       [name]: value,
-//     }));
-//   };
-
-//   // =========================
-//   // HANDLE SUBMIT
-//   // =========================
-//   const handleSubmit = async (
-//     event: React.FormEvent<HTMLFormElement>
-//   ) => {
-//     event.preventDefault();
-
-//     // Current password validation
-//     if (!form.currentPassword.trim()) {
-//       Swal.fire({
-//         icon: "warning",
-//         title: "Current Password Required",
-//         text: "Please enter your current password.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//       return;
-//     }
-
-//     // New password validation
-//     if (!form.newPassword.trim()) {
-//       Swal.fire({
-//         icon: "warning",
-//         title: "New Password Required",
-//         text: "Please enter a new password.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//       return;
-//     }
-
-//     // Password length validation
-//     if (form.newPassword.length < 6) {
-//       Swal.fire({
-//         icon: "warning",
-//         title: "Password Too Short",
-//         text: "New password must contain at least 6 characters.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//       return;
-//     }
-
-//     // Confirm password validation
-//     if (!form.confirmPassword.trim()) {
-//       Swal.fire({
-//         icon: "warning",
-//         title: "Confirm Password",
-//         text: "Please confirm your new password.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//       return;
-//     }
-
-//     // Match validation
-//     if (form.newPassword !== form.confirmPassword) {
-//       Swal.fire({
-//         icon: "error",
-//         title: "Passwords Do Not Match",
-//         text: "New password and confirm password must be the same.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//       return;
-//     }
-
-//     try {
-//       setLoading(true);
-
-//       const response = await fetch(
-//         "/api/profile/change-password",
-//         {
-//           method: "PUT",
-//           headers: {
-//             "Content-Type": "application/json",
-//           },
-//           body: JSON.stringify({
-//             currentPassword: form.currentPassword,
-//             newPassword: form.newPassword,
-//           }),
-//         }
-//       );
-
-//       const data = await response.json();
-
-//       if (!response.ok) {
-//         throw new Error(
-//           data.message || "Unable to change password."
-//         );
-//       }
-
-//       await Swal.fire({
-//         icon: "success",
-//         title: "Password Changed!",
-//         text: "Your password has been changed successfully.",
-//         confirmButtonColor: "#5E3122",
-//       });
-
-//       // Clear form
-//       setForm({
-//         currentPassword: "",
-//         newPassword: "",
-//         confirmPassword: "",
-//       });
-
-//       // Go back to profile
-//       router.push("/pages/profile");
-//       router.refresh();
-//     } catch (error) {
-//       console.error("Change Password Error:", error);
-
-//       Swal.fire({
-//         icon: "error",
-//         title: "Password Change Failed",
-//         text:
-//           error instanceof Error
-//             ? error.message
-//             : "Something went wrong while changing your password.",
-//         confirmButtonColor: "#5E3122",
-//       });
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gray-100 flex justify-center items-center px-4 py-8">
-
-//       <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8">
-
-//         {/* Heading */}
-//         <div className="text-center mb-8">
-//           <h1 className="text-4xl font-bold text-[#5E3122]">
-//             Change Password
-//           </h1>
-
-//           <p className="text-gray-500 mt-2">
-//             Update your account password
-//           </p>
-//         </div>
-
-//         {/* Form */}
-//         <form onSubmit={handleSubmit}>
-
-//           {/* Current Password */}
-//           <div className="mb-6">
-//             <label
-//               htmlFor="currentPassword"
-//               className="block text-gray-700 font-semibold mb-2"
-//             >
-//               Current Password
-//             </label>
-
-//             <input
-//               id="currentPassword"
-//               name="currentPassword"
-//               type="password"
-//               value={form.currentPassword}
-//               onChange={handleChange}
-//               placeholder="Enter current password"
-//               className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#5E3122] focus:border-[#5E3122]"
-//             />
-//           </div>
-
-//           {/* New Password */}
-//           <div className="mb-6">
-//             <label
-//               htmlFor="newPassword"
-//               className="block text-gray-700 font-semibold mb-2"
-//             >
-//               New Password
-//             </label>
-
-//             <input
-//               id="newPassword"
-//               name="newPassword"
-//               type="password"
-//               value={form.newPassword}
-//               onChange={handleChange}
-//               placeholder="Enter new password"
-//               className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#5E3122] focus:border-[#5E3122]"
-//             />
-
-//             <p className="text-sm text-gray-500 mt-2">
-//               Password must contain at least 4 characters.
-//             </p>
-//           </div>
-
-//           {/* Confirm Password */}
-//           <div className="mb-8">
-//             <label
-//               htmlFor="confirmPassword"
-//               className="block text-gray-700 font-semibold mb-2"
-//             >
-//               Confirm New Password
-//             </label>
-
-//             <input
-//               id="confirmPassword"
-//               name="confirmPassword"
-//               type="password"
-//               value={form.confirmPassword}
-//               onChange={handleChange}
-//               placeholder="Confirm new password"
-//               className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-[#5E3122] focus:border-[#5E3122]"
-//             />
-//           </div>
-
-//           {/* Buttons */}
-//           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-//             {/* Cancel */}
-//             <button
-//               type="button"
-//               onClick={() => router.push("/pages/profile")}
-//               disabled={loading}
-//               className="border border-gray-400 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-100 transition disabled:opacity-50"
-//             >
-//               Cancel
-//             </button>
-
-//             {/* Change Password */}
-//             <button
-//               type="submit"
-//               disabled={loading}
-//               className="bg-[#5E3122] hover:bg-[#472419] text-white py-3 rounded-lg font-semibold transition disabled:opacity-50"
-//             >
-//               {loading ? "Changing..." : "Change Password"}
-//             </button>
-
-//           </div>
-
-//         </form>
-//       </div>
-//     </div>
-//   );
-// }
